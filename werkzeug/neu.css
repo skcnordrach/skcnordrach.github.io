@@ -165,3 +165,23 @@ a.karte{display:block;text-decoration:none}
 @media(min-width:900px){.formular,.kachel.danke{grid-row:span 2}}
 
 .knoepfe{display:flex;flex-wrap:wrap;gap:10px}
+
+/* Aufteilung (01.01.2027): Wichtiges weiter oben */
+.wir li a{grid-template-columns:1fr auto}
+.stand{padding:40px 0 0}.stand h2{margin-bottom:16px}
+.plaetze{display:grid;gap:10px;margin-bottom:16px}
+.plaetze a{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:10px 14px 10px 10px;text-decoration:none;color:var(--navy);box-shadow:0 6px 18px #0a1f4414}
+.plaetze b{font:400 30px/1 Anton;background:var(--navy);color:#fff;border-radius:12px;height:56px;display:grid;place-items:center}
+.plaetze span{font:400 21px/1.1 Anton;text-transform:uppercase;letter-spacing:.3px}
+.plaetze small{display:block;font:500 14px/1.3 Inter;text-transform:none;letter-spacing:0;color:var(--grau);margin-top:3px}
+.neu{padding:48px 0 0}
+.kurz:not(.alle) .zeile.spaet{display:none}
+.mehrkn{width:100%;margin-top:14px;font:700 16px Inter;color:var(--blau);background:#fff;border:1.5px solid var(--linie);border-radius:14px;padding:14px 16px;cursor:pointer}
+.mehrkn:hover{border-color:var(--blau)}
+@media(max-width:899px){
+ .titel{padding:20px 0 22px}.titel h1{font-size:40px;margin-bottom:6px}.titel p{font-size:16px}
+ .kacheln .ort{order:-1}
+}
+@media(min-width:900px){.plaetze{grid-template-columns:repeat(3,1fr);gap:16px}.stand{padding-top:72px}.neu{padding:80px 0 0}}
+.tabellen .karte,#tabellen{scroll-margin-top:76px}
+@media(max-width:899px){.s-training .titel{padding-bottom:46px}}

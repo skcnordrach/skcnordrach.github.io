@@ -14,8 +14,20 @@
     var t = document.querySelector('.tabellen'); if (t) t.classList.toggle('eine', m !== 0);
     var leer = document.querySelector('#naechste .leer');
     if (leer) leer.hidden = !!document.querySelector('#naechste .zeile:not([hidden])');
+    kuerze();
+  }
+  // Lange Listen zeigen zuerst nur drei Einträge, ein Knopf klappt alle auf. Ohne JavaScript steht alles da.
+  function kuerze() {
+    document.querySelectorAll('.kurz').forEach(function (s) {
+      var z = s.querySelectorAll('.zeile:not([hidden])'), alle = s.classList.contains('alle'), k = s.querySelector('.mehrkn');
+      s.querySelectorAll('.zeile').forEach(function (el) { el.classList.remove('spaet'); });
+      z.forEach(function (el, i) { if (i >= 3) el.classList.add('spaet'); });
+      s.querySelectorAll('.monat').forEach(function (mo) { mo.hidden = !mo.querySelector(alle ? '.zeile:not([hidden])' : '.zeile:not([hidden]):not(.spaet)'); });
+      if (k) { k.hidden = z.length <= 3; k.textContent = alle ? 'Weniger zeigen' : 'Alle ' + z.length + ' ' + k.dataset.wort + ' zeigen'; k.setAttribute('aria-expanded', String(alle)); }
+    });
   }
   function anker(a) {
+    kuerze();
     if (!a) { window.scrollTo(0, 0); return; }
     var m = /^m([123])$/.exec(a);
     if (m && document.querySelector('.filter')) { filter(Number(m[1])); window.scrollTo(0, 0); return; }
@@ -36,6 +48,8 @@
   document.addEventListener('click', function (e) {
     var k = e.target.closest('.menue');
     if (k) { var auf = document.body.classList.toggle('offen'); k.setAttribute('aria-expanded', String(auf)); return; }
+    var mk = e.target.closest('.mehrkn');
+    if (mk) { var ab = mk.closest('.kurz'); ab.classList.toggle('alle'); kuerze(); if (!ab.classList.contains('alle')) ab.scrollIntoView(); return; }
     var f = e.target.closest('.filter button');
     if (f) { filter(Number(f.dataset.f)); return; }
     var l = e.target.closest('a[href]');
@@ -68,6 +82,7 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') zu(); });
   function start() {
+    kuerze();
     var h = location.hash.slice(1), hier = (document.body.className.match(/s-([a-z]+)/) || [])[1];
     if (VORSCHAU && SEITEN.indexOf(h) >= 0 && h !== hier) lade(h, null, false).catch(function () {});
     else anker(h && SEITEN.indexOf(h) < 0 ? h : null);

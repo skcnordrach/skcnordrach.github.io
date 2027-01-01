@@ -161,7 +161,8 @@ MAILKNOPF = f'<a class="kn" href="mailto:{MAIL}?subject=Probetraining">{I["brief
 
 # ---------- Start ----------
 heim = [s for s in KOMMT if s.heim][:2]
-mliste = ''.join(f'<li><a href="mannschaften.html#m{m}"><span><b>Mannschaft {m}</b><small>{LIGA[m][0]}{"" if m == 1 else ", gemischt"}</small></span><em><i>{platz(m)}.</i> Platz</em>{I["pfeil"]}</a></li>' for m in (1, 2, 3))
+mliste = ''.join(f'<li><a href="mannschaften.html#m{m}"><span><b>Mannschaft {m}</b><small>{LIGA[m][0]}{"" if m == 1 else ", gemischt"}</small></span>{I["pfeil"]}</a></li>' for m in (1, 2, 3))
+STAND = '<section class="stand"><div class="w"><h2>So stehen wir</h2><div class="plaetze">' + ''.join(f'<a href="spiele.html#tabelle-{m}"><b>{platz(m)}.</b><span>Mannschaft {m}<small>{LIGA[m][0]}</small></span></a>' for m in (1, 2, 3)) + f'</div><a class="mehr" href="spiele.html#tabellen">Alle Tabellen{I["pfeil"]}</a></div></section>'
 def aktuelles_start():
     n = NEWS
     if not n: return ''
@@ -172,9 +173,10 @@ AKT = aktuelles_start()
 seite('index.html', 'Start', 'Sport-Kegel-Club Nordrach: Training dienstags ab 17 Uhr, drei Mannschaften, Heimspiele im Hans-Jakob Kegelstüble und live auf YouTube.', f'''
 <section class="held"><div class="w"><h1>Dienstag ist Kegelabend</h1><p class="l">Training ab 17 Uhr auf unseren vier Bahnen. Schau zu oder wirf gleich selbst mit.</p><a class="kn weiss" href="training.html">So läuft dein erster Abend</a></div></section>
 <section class="spiele"><div class="w"><h2>Nächste Heimspiele</h2><div class="reihe">{''.join(karte(s) for s in heim)}</div></div></section>
+{STAND}
+{AKT}
 <section class="abend"><div class="w"><h2>Dein erster Abend</h2><p class="ein">Vorkenntnisse brauchst du keine. So läuft es ab:</p>{SCHRITTE}</div></section>
 <section class="wir"><figure><img src="bild/gruppe.jpg" alt="Mitglieder des SKC Nordrach in Vereinskleidung vor dem Schriftzug der Bahn" loading="lazy" width="1920" height="1200"></figure><div class="w"><h2>Drei Mannschaften, ein Verein</h2><p class="l">Von der Landesliga bis zur Bezirksklasse: Bei uns findet jede und jeder einen Platz.</p><ul>{mliste}</ul></div></section>
-{AKT}
 <section class="live"><div class="w"><h2>Heimspiele live</h2><p>Du kannst nicht nach Nordrach kommen? Wir übertragen unsere Heimspiele auf YouTube.</p><a class="kn weiss" href="{YT}" target="_blank" rel="noopener">{I['play']}Zum Kanal auf YouTube</a></div></section>''', fest=False)
 
 # ---------- Aktuelles ----------
@@ -185,9 +187,9 @@ seite('aktuelles.html', 'Aktuelles', 'Nachrichten aus dem Sport-Kegel-Club Nordr
 filt = '<div class="filter"><div class="w" role="group" aria-label="Mannschaft wählen"><button type="button" data-f="0" aria-pressed="true">Alle</button>' + ''.join(f'<button type="button" data-f="{m}" aria-pressed="false">Mannschaft {m}</button>' for m in (1, 2, 3)) + '</div></div>'
 seite('spiele.html', 'Spiele und Tabellen', 'Spielplan, Ergebnisse und Tabellen der drei Mannschaften des SKC Nordrach in der Saison 2026/27.',
  titel('Spiele und Tabellen', 'Saison 2026/27. Heimspiele finden im Hans-Jakob Kegelstüble statt, Zuschauer sind willkommen.', True) + filt + f'''
-<section class="abschnitt" id="naechste"><div class="w"><h2>Nächste Spiele</h2>{monate(KOMMT)}<p class="leer" hidden>Für diese Mannschaft steht kein Spiel mehr an.</p></div></section>
+<section class="abschnitt kurz" id="naechste"><div class="w"><h2>Nächste Spiele</h2>{monate(KOMMT)}<button type="button" class="mehrkn" hidden data-wort="kommenden Spiele"></button><p class="leer" hidden>Für diese Mannschaft steht kein Spiel mehr an.</p></div></section>
 <section class="abschnitt" id="tabellen"><div class="w"><h2>Tabellen</h2><p class="ein">Unsere Mannschaften sind grau hinterlegt.</p><div class="tabellen">{''.join(tabelle(m) for m in (1, 2, 3))}</div></div></section>
-<section class="abschnitt" id="ergebnisse"><div class="w"><h2>Ergebnisse</h2>{monate(WAR)}</div></section>''')
+<section class="abschnitt kurz" id="ergebnisse"><div class="w"><h2>Ergebnisse</h2>{monate(WAR)}<button type="button" class="mehrkn" hidden data-wort="Ergebnisse"></button></div></section>''')
 
 # ---------- Mannschaften ----------
 def team(m):
@@ -229,7 +231,7 @@ seite('kontakt.html', 'Kontakt und Anfahrt', 'Kontakt zum SKC Nordrach und Anfah
 <section class="abschnitt"><div class="w"><div class="kacheln">
 {FORMULAR}
 <div class="kachel"><h2>{"Lieber per E-Mail?" if VERB else "Schreib uns"}</h2><p>Wir antworten so bald wie möglich.</p><p class="gr">{MAIL}</p><a class="kn" href="mailto:{MAIL}">{I["brief"]}E-Mail schreiben</a></div>
-<div class="kachel"><h2>So findest du uns</h2><p>Training und Heimspiele sind im Hans-Jakob Kegelstüble.</p><p class="gr">Im Dorf 29<br>77787 Nordrach</p><a class="kn" href="{KARTE}" target="_blank" rel="noopener">{I["ort"]}In Google Maps öffnen</a></div>
+<div class="kachel ort"><h2>So findest du uns</h2><p>Training und Heimspiele sind im Hans-Jakob Kegelstüble.</p><p class="gr">Im Dorf 29<br>77787 Nordrach</p><a class="kn" href="{KARTE}" target="_blank" rel="noopener">{I["ort"]}In Google Maps öffnen</a></div>
 <div class="kachel dunkel"><h2>Heimspiele live</h2><p>Wir übertragen unsere Heimspiele auf YouTube.</p><a class="kn weiss" href="{YT}" target="_blank" rel="noopener">{I["play"]}Zum Kanal auf YouTube</a></div>
 <div class="kachel"><h2>Folge uns</h2><p>Ergebnisse und Bilder von den Spieltagen gibt es auch hier.</p><div class="knoepfe"><a class="kn" href="{INSTA}" target="_blank" rel="noopener">Instagram</a><a class="kn" href="{FB}" target="_blank" rel="noopener">Facebook</a></div></div>
 <div class="kachel"><h2>Für Mitglieder</h2><p>Termine, Aufstellung und Ergebnisse stehen in der Vereins-App.</p><a class="kn" href="{APP}" target="_blank" rel="noopener">Mitglieder-App öffnen</a></div>
