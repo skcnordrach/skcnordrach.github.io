@@ -23,6 +23,9 @@ jobs:
           python3 bau.py ..
       - name: Speichern, wenn sich etwas geändert hat
         run: |
+          # GitHub schaltet Zeitpläne ab, wenn 60 Tage lang nichts im Repository geändert wurde (Sommerpause).
+          # Deshalb nach 30 Tagen ohne Änderung das Datum in werkzeug/zuletzt.txt schreiben.
+          if [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -gt 2592000 ]; then date -u +%F > werkzeug/zuletzt.txt; fi
           git add -A
           if git diff --cached --quiet; then echo "Keine Änderung."; exit 0; fi
           git -c user.name="Homepage-Kopie" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Stand aus der App übernommen"
