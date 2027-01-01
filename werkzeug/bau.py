@@ -30,7 +30,7 @@ if os.path.exists('stand.json'):
     TABELLEN = '\n'.join('|'.join([str(t['m'])] + [str(r[k]).replace('|', '/') for k in ('pl', 'team', 'sp', 'tp', 'mp', 'kegel')]) for t in _d['tabellen'] for r in t['zeilen'])
     _s = re.search(r'(\d{1,2})\.(\d{1,2})\.(\d{4})', _d['tabellen'][0].get('stand') or '')
     if _s: TABELLE_STAND = f'{int(_s.group(1))}. {MON[int(_s.group(2))-1]} {_s.group(3)}'
-    NEWS = [(x['datum'], html.escape(x['titel']), NEWSBILD[x['id'] % len(NEWSBILD)],
+    NEWS = [(x['datum'], html.escape(x['titel']), 'news/' + x['foto'] if x.get('foto') else NEWSBILD[x['id'] % len(NEWSBILD)],
              [html.escape(p.strip()).replace('\n', '<br>') for p in re.split(r'\n\s*\n', x['text']) if p.strip()] or ['']) for x in _d['news']]
     HEUTE = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Berlin')).date()
 MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
