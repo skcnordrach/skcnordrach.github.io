@@ -240,7 +240,7 @@ seite('impressum.html', 'Impressum', 'Impressum des Sport-Kegel-Club Nordrach e.
 <h2>Vertreten durch</h2><p>1. Vorstand: Benjamin Lehmann</p>
 <h2>Kontakt</h2><p>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a></p><p>Kontaktformular: <a href="kontakt.html">Nachricht an den Vorstand schreiben</a></p>
 <h2>Vereinsregister</h2><p>Amtsgericht Freiburg, VR 480189</p>
-<h2>Verantwortlich für den Inhalt</h2><div class="fehlt"><b>Fehlt noch</b>Name und Anschrift der Person, die für Nachrichten auf dieser Seite verantwortlich ist.</div>
+<h2>Verantwortlich für den Inhalt</h2><p>Benjamin Lehmann<br>c/o Sport-Kegel-Club Nordrach e. V.<br>Im Dorf 29, 77787 Nordrach</p>
 </div></section>''')
 seite('datenschutz.html', 'Datenschutz', 'Datenschutzerklärung der Homepage des Sport-Kegel-Club Nordrach e. V.', titel('Datenschutz', 'Welche Daten beim Besuch dieser Seite anfallen.') + f'''
 <section class="abschnitt"><div class="w prosa">
