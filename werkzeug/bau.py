@@ -208,11 +208,24 @@ seite('training.html', 'Training', 'Training beim SKC Nordrach: dienstags ab 17 
 <section class="abschnitt"><div class="w"><div class="kacheln"><div class="kachel foto"><img src="bild/d_anlauf.jpg" alt="Anlauf der Kegelbahn im Hans-Jakob Kegelstüble" loading="lazy"><div><h2>Vier Bahnen</h2><p>Wir trainieren und spielen im Hans-Jakob Kegelstüble mitten in Nordrach.</p><a class="mehr" href="kontakt.html">Anfahrt{I["pfeil"]}</a></div></div>
 <div class="kachel dunkel"><h2>Erst einmal zuschauen?</h2><p>Bei Heimspielen sind Zuschauer willkommen. So siehst du, wie ein Wettkampf abläuft.</p><a class="kn weiss" href="spiele.html">Nächste Heimspiele</a></div></div></div></section>''')
 
+# Adresse und öffentlichen Schlüssel der Datenbank holt sich das Formular beim Absenden aus der App (js/config.js), hier steht keiner.
+VERB = True
+FORMULAR = f'''<form class="kachel formular" id="kontaktform" data-app="{APP}js/config.js" novalidate>
+<h2>Schreib uns</h2><p>Deine Nachricht geht direkt an den Vorstand. Wir antworten per E-Mail.</p>
+<label for="k-name">Dein Name</label><input id="k-name" name="name" autocomplete="name" required minlength="2" maxlength="80">
+<label for="k-email">Deine E-Mail-Adresse</label><input id="k-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="120">
+<label for="k-text">Deine Nachricht</label><textarea id="k-text" name="nachricht" rows="6" required minlength="10" maxlength="2000"></textarea>
+<div class="falle" aria-hidden="true"><label for="k-web">Bitte leer lassen</label><input id="k-web" name="web" tabindex="-1" autocomplete="off"></div>
+<p class="meldung" id="k-meldung" role="alert" hidden></p>
+<button class="kn" type="submit">{I["brief"]}Nachricht senden</button>
+<p class="adr">Wir speichern Name, E-Mail-Adresse und Nachricht, um dir zu antworten. Mehr dazu unter <a href="datenschutz.html">Datenschutz</a>.</p></form>
+<div class="kachel danke" id="kontaktdanke" hidden tabindex="-1"><h2>Danke</h2><p>Deine Nachricht ist beim Vorstand angekommen. Wir melden uns per E-Mail bei dir.</p></div>''' if VERB else ''
 # ---------- Kontakt ----------
 seite('kontakt.html', 'Kontakt und Anfahrt', 'Kontakt zum SKC Nordrach und Anfahrt zum Hans-Jakob Kegelstüble, Im Dorf 29, 77787 Nordrach.',
  titel('Kontakt', 'Fragen zum Training, zu einem Spiel oder zum Verein? Schreib uns.') + f'''
 <section class="abschnitt"><div class="w"><div class="kacheln">
-<div class="kachel"><h2>Schreib uns</h2><p>Wir antworten so bald wie möglich.</p><p class="gr">{MAIL}</p><a class="kn" href="mailto:{MAIL}">{I["brief"]}E-Mail schreiben</a></div>
+{FORMULAR}
+<div class="kachel"><h2>{"Lieber per E-Mail?" if VERB else "Schreib uns"}</h2><p>Wir antworten so bald wie möglich.</p><p class="gr">{MAIL}</p><a class="kn" href="mailto:{MAIL}">{I["brief"]}E-Mail schreiben</a></div>
 <div class="kachel"><h2>So findest du uns</h2><p>Training und Heimspiele sind im Hans-Jakob Kegelstüble.</p><p class="gr">Im Dorf 29<br>77787 Nordrach</p><a class="kn" href="{KARTE}" target="_blank" rel="noopener">{I["ort"]}In Google Maps öffnen</a></div>
 <div class="kachel dunkel"><h2>Heimspiele live</h2><p>Wir übertragen unsere Heimspiele auf YouTube.</p><a class="kn weiss" href="{YT}" target="_blank" rel="noopener">{I["play"]}Zum Kanal auf YouTube</a></div>
 <div class="kachel"><h2>Für Mitglieder</h2><p>Termine, Aufstellung und Ergebnisse stehen in der Vereins-App.</p><a class="kn" href="{APP}" target="_blank" rel="noopener">Mitglieder-App öffnen</a></div>
@@ -225,17 +238,18 @@ seite('impressum.html', 'Impressum', 'Impressum des Sport-Kegel-Club Nordrach e.
 <h2>Anbieter</h2><p>Sport-Kegel-Club Nordrach e. V.<br>Im Dorf 29<br>77787 Nordrach</p>
 <div class="fehlt"><b>Fehlt noch</b>Postanschrift des Vereins, falls sie von der Bahn abweicht.</div>
 <h2>Vertreten durch</h2><p>1. Vorstand: Benjamin Lehmann</p>
-<h2>Kontakt</h2><p>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a></p><div class="fehlt"><b>Fehlt noch</b>Eine Telefonnummer oder ein zweiter schneller Kontaktweg.</div>
-<h2>Vereinsregister</h2><div class="fehlt"><b>Fehlt noch</b>Registergericht und Registernummer.</div>
+<h2>Kontakt</h2><p>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a></p><p>Kontaktformular: <a href="kontakt.html">Nachricht an den Vorstand schreiben</a></p>
+<h2>Vereinsregister</h2><p>Amtsgericht Freiburg, VR 480189</p>
 <h2>Verantwortlich für den Inhalt</h2><div class="fehlt"><b>Fehlt noch</b>Name und Anschrift der Person, die für Nachrichten auf dieser Seite verantwortlich ist.</div>
 </div></section>''')
 seite('datenschutz.html', 'Datenschutz', 'Datenschutzerklärung der Homepage des Sport-Kegel-Club Nordrach e. V.', titel('Datenschutz', 'Welche Daten beim Besuch dieser Seite anfallen.') + f'''
 <section class="abschnitt"><div class="w prosa">
 <div class="fehlt"><b>Entwurf</b>Dieser Text beschreibt, wie die Seite technisch gebaut ist. Vor dem Start prüft ihn der Vorstand.</div>
 <h2>Verantwortlich</h2><p>Sport-Kegel-Club Nordrach e. V., vertreten durch den 1. Vorstand Benjamin Lehmann, Im Dorf 29, 77787 Nordrach, E-Mail <a href="mailto:{MAIL}">{MAIL}</a>.</p>
-<h2>Kurz gesagt</h2><ul><li>Diese Seite setzt keine Cookies und zählt keine Besucher.</li><li>Schriften, Bilder und Logos liegen auf derselben Adresse wie die Seite. Es wird nichts von anderen Anbietern nachgeladen.</li><li>Es gibt kein Kontaktformular und keine Anmeldung.</li></ul>
+<h2>Kurz gesagt</h2><ul><li>Diese Seite setzt keine Cookies und zählt keine Besucher.</li><li>Schriften, Bilder und Logos liegen auf derselben Adresse wie die Seite. Es wird nichts von anderen Anbietern nachgeladen.</li><li>Es gibt keine Anmeldung. Das Kontaktformular speichert nur, was du selbst einträgst.</li></ul>
 <h2>Abruf der Seite</h2><p>Die Seite liegt bei GitHub Pages, einem Dienst der GitHub, Inc. (USA). Beim Abruf verarbeitet GitHub technisch nötige Daten wie die IP-Adresse, den Zeitpunkt und die abgerufene Datei, um die Seite auszuliefern und den Dienst zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und zuverlässigen Bereitstellung (Art. 6 Abs. 1 Buchstabe f DSGVO). Wir selbst haben keinen Zugriff auf diese Protokolle.</p>
-<h2>E-Mail</h2><p>Wenn du uns schreibst, verwenden wir deine Angaben nur, um deine Anfrage zu beantworten.</p>
+<h2>Kontaktformular</h2><p>Wenn du das Kontaktformular abschickst, speichern wir deinen Namen, deine E-Mail-Adresse und deine Nachricht, um dir zu antworten (Art. 6 Abs. 1 Buchstabe b und f DSGVO). Deine IP-Adresse speichern wir dabei nicht. Lesen können die Anfrage nur die Amtsträger des Vereins. Wir löschen sie, sobald sie erledigt ist, spätestens nach sechs Monaten.</p><p>Die Angaben liegen in der Datenbank der Vereins-App bei Supabase, Inc. auf Servern in der Europäischen Union (Stockholm). Beim Absenden verarbeitet Supabase technisch nötige Verbindungsdaten wie die IP-Adresse.</p>
+<h2>E-Mail</h2><p>Wenn du uns eine E-Mail schreibst, verwenden wir deine Angaben nur, um deine Anfrage zu beantworten.</p>
 <h2>Links zu anderen Seiten</h2><p>Links zu YouTube, Google Maps und zur Mitglieder-App öffnen die jeweilige Seite erst, wenn du darauf tippst. Ab dann gelten die Regeln des jeweiligen Anbieters.</p>
 <h2>Fotos und Ergebnisse</h2><p>Wir zeigen Spieltermine, Mannschaftsergebnisse und Tabellen. Fotos von Personen veröffentlichen wir nur mit deren Einwilligung. Wer ein Foto entfernt haben möchte, schreibt an die Adresse oben.</p>
 <h2>Deine Rechte</h2><p>Du kannst Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung verlangen und der Verarbeitung widersprechen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, in Baden-Württemberg beim Landesbeauftragten für den Datenschutz und die Informationsfreiheit.</p>

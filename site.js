@@ -46,6 +46,26 @@
     e.preventDefault(); zu();
     lade(m[1], m[2], true).catch(function () { location.href = h; });
   });
+  // Kontaktformular: schickt die Nachricht an die Vereins-App. Klappt das nicht, bleibt die E-Mail-Adresse daneben.
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest('#kontaktform'); if (!f) return;
+    e.preventDefault();
+    var m = document.getElementById('k-meldung'), k = f.querySelector('button[type=submit]');
+    function sag(t) { m.textContent = t; m.hidden = false; }
+    var d = { name: f.name.value.trim(), email: f.email.value.trim(), nachricht: f.nachricht.value.trim(), web: f.web.value };
+    if (d.name.length < 2) { sag('Bitte gib deinen Namen an.'); f.name.focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(d.email)) { sag('Die E-Mail-Adresse stimmt nicht.'); f.email.focus(); return; }
+    if (d.nachricht.length < 10) { sag('Bitte schreib ein paar Worte mehr.'); f.nachricht.focus(); return; }
+    m.hidden = true; k.disabled = true;
+    fetch(f.dataset.app).then(function (r) { return r.text(); }).then(function (c) {
+      var u = /SUPABASE_URL = '(https:\/\/[a-z0-9]+\.supabase\.co)'/.exec(c), s = /SUPABASE_ANON_KEY = '([\w.-]+)'/.exec(c);
+      if (!u || !s) throw new Error('');
+      return fetch(u[1] + '/rest/v1/rpc/kontakt_senden', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: s[1], Authorization: 'Bearer ' + s[1] }, body: JSON.stringify(d) }); })
+      .then(function (r) { return r.ok ? null : r.json().then(function (x) { throw new Error(r.status === 400 && x && x.message ? x.message : ''); }, function () { throw new Error(''); }); })
+      .then(function () { f.reset(); f.hidden = true; var ok = document.getElementById('kontaktdanke'); ok.hidden = false; ok.focus(); })
+      .catch(function (x) { k.disabled = false; sag(x && x.message && !/fetch|network|load/i.test(x.message) ? x.message : 'Das Senden hat gerade nicht geklappt. Bitte versuch es noch einmal oder schreib uns eine E-Mail.'); });
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') zu(); });
   function start() {
     var h = location.hash.slice(1), hier = (document.body.className.match(/s-([a-z]+)/) || [])[1];
