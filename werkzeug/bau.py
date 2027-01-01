@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+# Baut die Homepage aus daten.py nach aus/. Aufruf: python3 bau.py
+import re, json, datetime, html, os
+from daten import *
+import sys
+# python3 bau.py            baut die Vorschau nach aus/ (Seitenwechsel ohne Neuladen)
+# python3 bau.py <ordner>   baut die echte Seite in den Ordner
+VORSCHAU = len(sys.argv) < 2
+AUS = 'aus/' if VORSCHAU else sys.argv[1].rstrip('/') + '/'
+BASIS = 'https://skcnordrach.github.io/'
+# Solange Impressum und Freigabe des Vorstands fehlen, sollen Suchmaschinen die Seite nicht aufnehmen.
+SUCHMASCHINEN = False
+MAIL = 'skcnordrach@gmail.com'
+YT = 'https://www.youtube.com/@SKCNordrach'
+APP = 'https://skc-nordrach.github.io/'
+KARTE = 'https://www.google.com/maps/search/?api=1&query=Im+Dorf+29%2C+77787+Nordrach'
+HEUTE = datetime.date.fromisoformat(STAND)
+MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
+MK = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez']
+WT = ['Mo.','Di.','Mi.','Do.','Fr.','Sa.','So.']
+I = dict(
+ pfeil='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+ play='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>',
+ ort='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+ brief='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>')
+e = html.escape
+LOGOS = json.load(open('logos.json'))
+LANG = {'SG ESV FR/Buggingen': 'SG ESV Freiburg/Buggingen', 'SG RW Unterk./Post Furtw.': 'SG Unterkirnach/Furtwangen', 'SKC Scherzh./Helmlingen': 'SKC Scherzheim/Helmlingen'}
+
+def name(g):
+    """Verbandsname ohne Zusatz der ersten Mannschaft: „X1“/„M1“/„1“ fällt weg, „X2“ wird „2“."""
+    m = re.match(r'^(.*?)\s+[XM]?(\d)$', g)
+    basis, nr = (m.group(1), m.group(2)) if m else (g, '1')
+    basis = LANG.get(basis, basis)
+    return basis if nr == '1' else f'{basis} {nr}'
+def nm(g): return e(name(g)).replace('/', '/<wbr>')
+def logo(g):
+    for l in LOGOS:
+        if re.search(l['match'], g) and os.path.exists(f"{AUS}logos/{l['key']}.webp"):
+            return f"logos/{l['key']}.webp"
+def bild(g, klasse=''):
+    l = logo(g)
+    if l: return f'<img src="{l}" alt="" loading="lazy" width="64" height="64"{klasse}>'
+    k = ''.join(w[0] for w in re.sub(r'[^A-Za-zÄÖÜäöü ]', ' ', name(g)).split()[:2]).upper()
+    return f'<span class="ohne" aria-hidden="true">{k}</span>'
+def tsd(n): return f'{int(n):,}'.replace(',', '.')
+
+class Spiel:
+    def __init__(s, z):
+        f = z.split('|')
+        s.m, s.tag = int(f[0]), int(f[1])
+        s.zeit = datetime.datetime.strptime(f[2], '%Y-%m-%d %H:%M')
+        s.heim, s.gegner, s.ort = f[3] == 'H', f[4], f[5]
+        s.a = int(f[7]) if f[7] else None; s.b = int(f[8]) if f[8] else None
+        s.ka = int(f[9]) if f[9] else None; s.kb = int(f[10]) if f[10] else None
+    @property
+    def datum(s): return f'{WT[s.zeit.weekday()]} {s.zeit.day}. {MON[s.zeit.month-1]}'
+    @property
+    def uhr(s): return s.zeit.strftime('%H:%M')
+    @property
+    def wo(s): return 'Kegelstüble Nordrach' if s.heim else s.ort
+SP = [Spiel(z) for z in SPIELE.split('\n')]
+KOMMT = [s for s in SP if s.a is None and s.zeit.date() >= HEUTE]
+WAR = sorted([s for s in SP if s.a is not None], key=lambda s: (s.zeit.date(), -s.m), reverse=True)
+TAB = {1: [], 2: [], 3: []}
+for z in TABELLEN.split('\n'):
+    f = z.split('|'); TAB[int(f[0])].append(f[1:])
+def platz(m): return next(int(r[0]) for r in TAB[m] if r[1].startswith('SKC Nordrach'))
+def bilanz(m):
+    x = [s for s in WAR if s.m == m]
+    return sum(s.a > s.b for s in x), sum(s.a == s.b for s in x), sum(s.a < s.b for s in x)
+
+NAV = [('aktuelles', 'Aktuelles'), ('spiele', 'Spiele'), ('mannschaften', 'Mannschaften'), ('training', 'Training'), ('kontakt', 'Kontakt')]
+def kopf(akt, fest):
+    a = lambda k, t: f'<a href="{k}.html"{" class=aktiv aria-current=page" if k == akt else ""}>{t}</a>'
+    links = ''.join(a(k, t) for k, t in NAV)
+    app = f'<a class="app" href="{APP}" target="_blank" rel="noopener">Mitglieder-App</a>'
+    return f'''<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<header class="kopf{' fest' if fest else ''}"><div class="w"><a class="marke" href="index.html" aria-label="SKC Nordrach, Startseite"><img src="logo.png" alt="" width="54" height="54"><b>SKC Nordrach</b></a>
+<nav aria-label="Hauptmenü">{links}{app}</nav>
+<button class="menue" type="button" aria-expanded="false" aria-controls="klapp"><i></i>Menü</button></div></header>
+<nav class="klapp" id="klapp" aria-label="Menü"><a href="index.html"{" class=aktiv" if akt == 'index' else ""}>Start</a>{links}{app}</nav>'''
+FUSS = f'''<footer class="fuss"><div class="w"><div><div class="oben"><img src="logo.png" alt="" width="52" height="52" loading="lazy"><b>SKC Nordrach</b></div><p style="margin-top:14px">Sport-Kegel-Club Nordrach e. V.<br>Hans-Jakob Kegelstüble<br>Im Dorf 29, 77787 Nordrach</p></div>
+<ul><li><a href="aktuelles.html">Aktuelles</a></li><li><a href="spiele.html">Spiele und Tabellen</a></li><li><a href="mannschaften.html">Mannschaften</a></li><li><a href="training.html">Training</a></li><li><a href="kontakt.html">Kontakt und Anfahrt</a></li></ul>
+<ul><li><a href="{YT}" target="_blank" rel="noopener">YouTube</a></li><li><a class="mail" href="mailto:{MAIL}">{MAIL}</a></li><li><a href="{APP}" target="_blank" rel="noopener">App für Mitglieder</a></li></ul>
+<div class="recht"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div></div></footer>'''
+SUCHE = '<meta name="claude:search" content="Vorschau der Homepage des Sport-Kegel-Club Nordrach. Startseite mit Foto der Kegelbahn, nächsten Heimspielen und Einladung zum Training, dazu Unterseiten für Nachrichten, Spiele und Tabellen, Mannschaften, Training und Kontakt. Dunkelblau mit großen Überschriften, Vereinswebsite, Sportverein.">'
+VORAB = '<link rel="preload" as="image" href="bild/hero_hoch.webp" media="(max-width:899px)" fetchpriority="high"><link rel="preload" as="image" href="bild/hero_quer.webp" media="(min-width:900px)" fetchpriority="high">'
+OG = ('' if SUCHMASCHINEN else '<meta name="robots" content="noindex">') + '<link rel="canonical" href="{u}"><meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="SKC Nordrach"><meta property="og:title" content="{t}"><meta property="og:description" content="{b}"><meta property="og:url" content="{u}"><meta property="og:image" content="' + BASIS + 'bild/teilen.jpg">'
+def seite(datei, titel, beschr, inhalt, fest=True):
+    akt = datei.split('.')[0]
+    t = 'SKC Nordrach, Sportkegeln in Nordrach' if akt == 'index' else f'{titel} | SKC Nordrach'
+    open(AUS + datei, 'w').write(f'''<!DOCTYPE html>
+<html lang="de"{' data-vorschau' if VORSCHAU else ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{t}</title>
+{(SUCHE if VORSCHAU else '') + VORAB if akt == 'index' else ''}{'' if VORSCHAU else OG.format(t=e(t), b=e(beschr), u=BASIS + ('' if akt == 'index' else datei))}
+<meta name="description" content="{e(beschr)}">
+<link rel="icon" href="logo.png"><link rel="preload" href="anton.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site.css"></head>
+<body class="s-{akt}">{kopf(akt, fest)}<main id="inhalt">{inhalt}</main>{FUSS}<script src="site.js" defer></script></body></html>''')
+def titel(h, p, bild=False):
+    return f'<section class="titel{" bild" if bild else ""}"><div class="w"><h1>{h}</h1><p>{p}</p></div></section>'
+
+# ---------- Bausteine ----------
+def karte(s):
+    wir = '<div class="t"><img src="logo.png" alt="" width="84" height="84"><b>SKC Nordrach</b></div>'
+    g = f'<div class="t">{bild(s.gegner, " class=rund")}<b>{nm(s.gegner)}</b></div>'
+    return f'''<article class="karte"><div class="band"><b>Mannschaft {s.m}</b><span>{LIGA[s.m][0]}</span></div><div class="paar">{wir}<div class="kasten"><b>{s.uhr}</b><small>{s.datum}</small></div>{g}</div>
+<div class="unter"><span>Kegelstüble Nordrach</span><a href="{YT}/live" target="_blank" rel="noopener">{I["play"]}Live auf YouTube</a></div></article>'''
+def zeile(s):
+    d = f'<div class="tag">{s.zeit.day}<small>{MK[s.zeit.month-1]}</small></div>'
+    wer = f'<span class="m{" heim" if s.heim else ""}">Mannschaft {s.m}</span>'
+    if s.a is None:
+        txt = f'<b>{"gegen" if s.heim else "bei"} {nm(s.gegner)}</b><small>{WT[s.zeit.weekday()]} {s.uhr} Uhr, {"Heimspiel im Kegelstüble" if s.heim else e(s.ort)}</small>'
+        return f'<div class="zeile" data-m="{s.m}">{d}<div class="mitte">{wer}{txt}</div>{bild(s.gegner)}</div>'
+    art = 'Sieg' if s.a > s.b else 'Niederlage' if s.a < s.b else 'Unentschieden'
+    keg = f', {tsd(s.ka)} zu {tsd(s.kb)} Kegel' if s.ka else ''
+    txt = f'<b>{"gegen" if s.heim else "bei"} {nm(s.gegner)}</b><small>{art}{keg}</small>'
+    erg = f'<div class="zeit{" n" if s.a < s.b else ""}" aria-label="{s.a} zu {s.b}">{s.a}:{s.b}<small>{"Heim" if s.heim else "Auswärts"}</small></div>'
+    return f'<div class="zeile erg" data-m="{s.m}">{d}<div class="mitte">{wer}{txt}</div>{erg}</div>'
+def monate(liste):
+    aus, akt = '', None
+    for s in liste:
+        k = (s.zeit.year, s.zeit.month)
+        if k != akt:
+            if akt: aus += '</div></div>'
+            aus += f'<div class="monat"><h3>{MON[k[1]-1]} {k[0]}</h3><div class="zeilen">'; akt = k
+        aus += zeile(s)
+    return aus + '</div></div>' if akt else ''
+def tabelle(m, breit=False):
+    z = ''
+    for pl, team, sp, tp, mp, keg in TAB[m]:
+        wir = team.startswith('SKC Nordrach')
+        z += f'<tr{" class=eigen" if wir else ""}><td>{pl}</td><td>{nm(team)}</td><td>{sp}</td><td class="p">{tp}</td><td class="breit">{mp}</td><td class="breit">{tsd(keg)}</td></tr>'
+    return f'''<article class="karte" data-m="{m}" id="tabelle-{m}"><div class="band"><b>Mannschaft {m}</b><span>{LIGA[m][0]}</span></div>
+<table class="tab"><thead><tr><th scope="col"><abbr title="Platz">Pl.</abbr></th><th scope="col">Mannschaft</th><th scope="col"><abbr title="Spiele">Sp.</abbr></th><th scope="col">Punkte</th><th scope="col" class="breit">Einzelpunkte</th><th scope="col" class="breit">Kegel im Schnitt</th></tr></thead><tbody>{z}</tbody></table>
+<div class="fussz">Stand {TABELLE_STAND}</div></article>'''
+def dat(d):
+    x = datetime.date.fromisoformat(d); return f'{x.day}. {MON[x.month-1]} {x.year}'
+SCHRITTE = '''<ol><li><div><h3>Komm einfach vorbei</h3><p>Dienstags ab 17 Uhr ist jemand da. Anmelden musst du dich nicht.</p></div></li><li><div><h3>Ins Kegelstüble</h3><p>Du findest uns Im Dorf 29, mitten in Nordrach.</p></div></li><li><div><h3>Wirf mit</h3><p>Jemand aus dem Verein zeigt dir Anlauf und Wurf.</p></div></li></ol>'''
+MAILKNOPF = f'<a class="kn" href="mailto:{MAIL}?subject=Probetraining">{I["brief"]}E-Mail schreiben</a><p class="adr">{MAIL}</p>'
+
+# ---------- Start ----------
+heim = [s for s in KOMMT if s.heim][:2]
+mliste = ''.join(f'<li><a href="mannschaften.html#m{m}"><span><b>Mannschaft {m}</b><small>{LIGA[m][0]}{"" if m == 1 else ", gemischt"}</small></span><em><i>{platz(m)}.</i> Platz</em>{I["pfeil"]}</a></li>' for m in (1, 2, 3))
+n = NEWS
+seite('index.html', 'Start', 'Sport-Kegel-Club Nordrach: Training dienstags ab 17 Uhr, drei Mannschaften, Heimspiele im Hans-Jakob Kegelstüble und live auf YouTube.', f'''
+<section class="held"><div class="w"><h1>Dienstag ist Kegelabend</h1><p class="l">Training ab 17 Uhr auf unseren vier Bahnen. Schau zu oder wirf gleich selbst mit.</p><a class="kn weiss" href="training.html">So läuft dein erster Abend</a></div></section>
+<section class="spiele"><div class="w"><h2>Nächste Heimspiele</h2><div class="reihe">{''.join(karte(s) for s in heim)}</div></div></section>
+<section class="abend"><div class="w"><h2>Dein erster Abend</h2><p class="ein">Vorkenntnisse brauchst du keine. So läuft es ab:</p>{SCHRITTE}</div></section>
+<section class="wir"><figure><img src="bild/gruppe.jpg" alt="Mitglieder des SKC Nordrach in Vereinskleidung vor dem Schriftzug der Bahn" loading="lazy" width="1920" height="1200"></figure><div class="w"><h2>Drei Mannschaften, ein Verein</h2><p class="l">Von der Landesliga bis zur Bezirksklasse: Bei uns findet jede und jeder einen Platz.</p><ul>{mliste}</ul></div></section>
+<section class="neu"><div class="w"><h2>Aktuelles</h2><div class="raster"><a class="karte gross" href="aktuelles.html#n0"><img src="bild/{n[0][2]}" alt="" loading="lazy"><div class="t"><h3>{n[0][1]}</h3><p>{n[0][3][0]}</p><p class="dat">{dat(n[0][0])}</p></div></a>
+<div>{''.join(f'<a class="karte kl" href="aktuelles.html#n{i}"><img src="bild/{x[2]}" alt="" loading="lazy"><div><h3>{x[1]}</h3><p class="dat">{dat(x[0])}</p></div></a>' for i, x in enumerate(n) if i in (1, 2))}<a class="mehr" href="aktuelles.html">Alle Nachrichten{I['pfeil']}</a></div></div></div></section>
+<section class="live"><div class="w"><h2>Heimspiele live</h2><p>Du kannst nicht nach Nordrach kommen? Wir übertragen unsere Heimspiele auf YouTube.</p><a class="kn weiss" href="{YT}" target="_blank" rel="noopener">{I['play']}Zum Kanal auf YouTube</a></div></section>''', fest=False)
+
+# ---------- Aktuelles ----------
+art = ''.join(f'<article class="karte" id="n{i}"><img src="bild/{b}" alt="" loading="lazy"><div class="t"><p class="dat">{dat(d)}</p><h2>{t}</h2>{"".join(f"<p>{p}</p>" for p in ab)}</div></article>' for i, (d, t, b, ab) in enumerate(NEWS))
+seite('aktuelles.html', 'Aktuelles', 'Nachrichten aus dem Sport-Kegel-Club Nordrach.', titel('Aktuelles', 'Was im Verein gerade passiert.') + f'<section class="abschnitt"><div class="w"><div class="artikel">{art}</div></div></section>')
+
+# ---------- Spiele ----------
+filt = '<div class="filter"><div class="w" role="group" aria-label="Mannschaft wählen"><button type="button" data-f="0" aria-pressed="true">Alle</button>' + ''.join(f'<button type="button" data-f="{m}" aria-pressed="false">Mannschaft {m}</button>' for m in (1, 2, 3)) + '</div></div>'
+seite('spiele.html', 'Spiele und Tabellen', 'Spielplan, Ergebnisse und Tabellen der drei Mannschaften des SKC Nordrach in der Saison 2026/27.',
+ titel('Spiele und Tabellen', 'Saison 2026/27. Heimspiele finden im Hans-Jakob Kegelstüble statt, Zuschauer sind willkommen.', True) + filt + f'''
+<section class="abschnitt" id="naechste"><div class="w"><h2>Nächste Spiele</h2>{monate(KOMMT)}<p class="leer" hidden>Für diese Mannschaft steht kein Spiel mehr an.</p></div></section>
+<section class="abschnitt" id="tabellen"><div class="w"><h2>Tabellen</h2><p class="ein">Unsere Mannschaften sind grau hinterlegt.</p><div class="tabellen">{''.join(tabelle(m) for m in (1, 2, 3))}</div></div></section>
+<section class="abschnitt" id="ergebnisse"><div class="w"><h2>Ergebnisse</h2>{monate(WAR)}</div></section>''')
+
+# ---------- Mannschaften ----------
+def team(m):
+    s, u, n_ = bilanz(m); nx = next((x for x in KOMMT if x.m == m), None); le = next(x for x in WAR if x.m == m)
+    nxt = f'<div class="naechst"><small>Nächstes Spiel</small><b>{nx.datum}, {nx.uhr} Uhr</b>{"gegen" if nx.heim else "bei"} {nm(nx.gegner)}</div>' if nx else ''
+    return f'''<article class="karte team" id="m{m}"><div class="band"><b>Mannschaft {m}</b><span>{LIGA[m][0]}</span></div><div class="innen">
+<div class="platz"><div class="zahl">{platz(m)}.<small>Platz</small></div><p><b>{LIGA[m][0]}</b>{LIGA[m][1]}</p></div>
+<dl><div><dt>Siege</dt><dd>{s}</dd></div><div><dt>Unentschieden</dt><dd>{u}</dd></div><div><dt>Niederlagen</dt><dd>{n_}</dd></div></dl>{nxt}
+<div class="naechst"><small>Letztes Spiel, {le.zeit.day}. {MON[le.zeit.month-1]}</small><b>{le.a}:{le.b} {"gegen" if le.heim else "bei"} {nm(le.gegner)}</b></div>
+<a class="mehr" href="spiele.html#m{m}">Alle Spiele und Tabelle{I["pfeil"]}</a></div></article>'''
+seite('mannschaften.html', 'Mannschaften', 'Die drei Mannschaften des SKC Nordrach: Landesliga Männer, Bezirksklasse B und Bezirksklasse 4er.',
+ titel('Mannschaften', 'Drei Mannschaften spielen in dieser Saison für Nordrach. In Mannschaft 2 und 3 kegeln Frauen und Männer gemeinsam.') + f'''
+<section class="abschnitt"><div class="w"><div class="teams">{''.join(team(m) for m in (1, 2, 3))}</div></div></section>
+<section class="band2"><img src="bild/gruppe.jpg" alt="Mitglieder des SKC Nordrach in Vereinskleidung" loading="lazy" width="1920" height="1200"><div class="w"><h2>Du willst mitspielen?</h2><p>Komm dienstags zum Training. Wer regelmäßig dabei ist, findet auch einen Platz in einer Mannschaft.</p><a class="kn weiss" href="training.html">So läuft dein erster Abend</a></div></section>''')
+
+# ---------- Training ----------
+seite('training.html', 'Training', 'Training beim SKC Nordrach: dienstags ab 17 Uhr im Hans-Jakob Kegelstüble. So läuft dein erster Abend.',
+ titel('Training', 'Einmal die Woche stehen wir auf der Bahn. Komm vorbei und probier es aus.', True) + f'''
+<section><div class="w"><div class="gross-zeit"><div class="kasten"><b>17:00</b><small>jeden Dienstag</small></div><div><h2>Einfach mitwerfen</h2><p>Gäste sind jeden Dienstag willkommen, ohne Anmeldung. Wenn du vorher etwas wissen willst, schreib uns.</p>{MAILKNOPF}</div></div></div></section>
+<section class="abend eng"><div class="w"><h2>Dein erster Abend</h2><p class="ein">Vorkenntnisse brauchst du keine. So läuft es ab:</p>{SCHRITTE}</div></section>
+<section class="abschnitt"><div class="w"><div class="kacheln"><div class="kachel foto"><img src="bild/d_anlauf.jpg" alt="Anlauf der Kegelbahn im Hans-Jakob Kegelstüble" loading="lazy"><div><h2>Vier Bahnen</h2><p>Wir trainieren und spielen im Hans-Jakob Kegelstüble mitten in Nordrach.</p><a class="mehr" href="kontakt.html">Anfahrt{I["pfeil"]}</a></div></div>
+<div class="kachel dunkel"><h2>Erst einmal zuschauen?</h2><p>Bei Heimspielen sind Zuschauer willkommen. So siehst du, wie ein Wettkampf abläuft.</p><a class="kn weiss" href="spiele.html">Nächste Heimspiele</a></div></div></div></section>''')
+
+# ---------- Kontakt ----------
+seite('kontakt.html', 'Kontakt und Anfahrt', 'Kontakt zum SKC Nordrach und Anfahrt zum Hans-Jakob Kegelstüble, Im Dorf 29, 77787 Nordrach.',
+ titel('Kontakt', 'Fragen zum Training, zu einem Spiel oder zum Verein? Schreib uns.') + f'''
+<section class="abschnitt"><div class="w"><div class="kacheln">
+<div class="kachel"><h2>Schreib uns</h2><p>Wir antworten so bald wie möglich.</p><p class="gr">{MAIL}</p><a class="kn" href="mailto:{MAIL}">{I["brief"]}E-Mail schreiben</a></div>
+<div class="kachel"><h2>So findest du uns</h2><p>Training und Heimspiele sind im Hans-Jakob Kegelstüble.</p><p class="gr">Im Dorf 29<br>77787 Nordrach</p><a class="kn" href="{KARTE}" target="_blank" rel="noopener">{I["ort"]}In Google Maps öffnen</a></div>
+<div class="kachel dunkel"><h2>Heimspiele live</h2><p>Wir übertragen unsere Heimspiele auf YouTube.</p><a class="kn weiss" href="{YT}" target="_blank" rel="noopener">{I["play"]}Zum Kanal auf YouTube</a></div>
+<div class="kachel"><h2>Für Mitglieder</h2><p>Termine, Aufstellung und Ergebnisse stehen in der Vereins-App.</p><a class="kn" href="{APP}" target="_blank" rel="noopener">Mitglieder-App öffnen</a></div>
+</div></div></section>''')
+
+# ---------- Impressum und Datenschutz (Entwürfe) ----------
+seite('impressum.html', 'Impressum', 'Impressum des Sport-Kegel-Club Nordrach e. V.', titel('Impressum', 'Angaben nach § 5 Digitale-Dienste-Gesetz.') + f'''
+<section class="abschnitt"><div class="w prosa">
+<div class="fehlt"><b>Entwurf, noch nicht vollständig</b>Die markierten Angaben trägt der Vorstand ein, bevor die Seite öffentlich wird.</div>
+<h2>Anbieter</h2><p>Sport-Kegel-Club Nordrach e. V.<br>Im Dorf 29<br>77787 Nordrach</p>
+<div class="fehlt"><b>Fehlt noch</b>Postanschrift des Vereins, falls sie von der Bahn abweicht.</div>
+<h2>Vertreten durch</h2><p>1. Vorstand: Benjamin Lehmann</p>
+<h2>Kontakt</h2><p>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a></p><div class="fehlt"><b>Fehlt noch</b>Eine Telefonnummer oder ein zweiter schneller Kontaktweg.</div>
+<h2>Vereinsregister</h2><div class="fehlt"><b>Fehlt noch</b>Registergericht und Registernummer.</div>
+<h2>Verantwortlich für den Inhalt</h2><div class="fehlt"><b>Fehlt noch</b>Name und Anschrift der Person, die für Nachrichten auf dieser Seite verantwortlich ist.</div>
+</div></section>''')
+seite('datenschutz.html', 'Datenschutz', 'Datenschutzerklärung der Homepage des Sport-Kegel-Club Nordrach e. V.', titel('Datenschutz', 'Welche Daten beim Besuch dieser Seite anfallen.') + f'''
+<section class="abschnitt"><div class="w prosa">
+<div class="fehlt"><b>Entwurf</b>Dieser Text beschreibt, wie die Seite technisch gebaut ist. Vor dem Start prüft ihn der Vorstand.</div>
+<h2>Verantwortlich</h2><p>Sport-Kegel-Club Nordrach e. V., vertreten durch den 1. Vorstand Benjamin Lehmann, Im Dorf 29, 77787 Nordrach, E-Mail <a href="mailto:{MAIL}">{MAIL}</a>.</p>
+<h2>Kurz gesagt</h2><ul><li>Diese Seite setzt keine Cookies und zählt keine Besucher.</li><li>Schriften, Bilder und Logos liegen auf derselben Adresse wie die Seite. Es wird nichts von anderen Anbietern nachgeladen.</li><li>Es gibt kein Kontaktformular und keine Anmeldung.</li></ul>
+<h2>Abruf der Seite</h2><p>Die Seite liegt bei GitHub Pages, einem Dienst der GitHub, Inc. (USA). Beim Abruf verarbeitet GitHub technisch nötige Daten wie die IP-Adresse, den Zeitpunkt und die abgerufene Datei, um die Seite auszuliefern und den Dienst zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und zuverlässigen Bereitstellung (Art. 6 Abs. 1 Buchstabe f DSGVO). Wir selbst haben keinen Zugriff auf diese Protokolle.</p>
+<h2>E-Mail</h2><p>Wenn du uns schreibst, verwenden wir deine Angaben nur, um deine Anfrage zu beantworten.</p>
+<h2>Links zu anderen Seiten</h2><p>Links zu YouTube, Google Maps und zur Mitglieder-App öffnen die jeweilige Seite erst, wenn du darauf tippst. Ab dann gelten die Regeln des jeweiligen Anbieters.</p>
+<h2>Fotos und Ergebnisse</h2><p>Wir zeigen Spieltermine, Mannschaftsergebnisse und Tabellen. Fotos von Personen veröffentlichen wir nur mit deren Einwilligung. Wer ein Foto entfernt haben möchte, schreibt an die Adresse oben.</p>
+<h2>Deine Rechte</h2><p>Du kannst Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung verlangen und der Verarbeitung widersprechen. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, in Baden-Württemberg beim Landesbeauftragten für den Datenschutz und die Informationsfreiheit.</p>
+</div></section>''')
+seite('404.html', 'Seite nicht gefunden', 'Diese Seite gibt es nicht.', titel('Nicht gefunden', 'Diese Seite gibt es nicht oder nicht mehr.') + '<section class="abschnitt"><div class="w"><a class="kn" href="/">Zur Startseite</a></div></section>')
+print('gebaut:', sorted(f for f in os.listdir(AUS) if f.endswith('.html')))

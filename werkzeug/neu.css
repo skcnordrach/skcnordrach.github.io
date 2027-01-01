@@ -1,0 +1,151 @@
+
+/* Gemeinsames für alle Seiten */
+img{height:auto}
+[hidden]{display:none!important}
+.spiele .karte{display:flex;flex-direction:column}.spiele .karte .paar{flex:1}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+.sprung{position:absolute;left:-999px;top:8px;z-index:20;background:#fff;color:var(--navy);padding:10px 14px;border-radius:10px;font-weight:700}
+.sprung:focus{left:8px}
+.kopf nav a{padding:6px 0;border-bottom:3px solid transparent}
+.kopf nav a.aktiv{border-bottom-color:var(--orange)}
+.kopf nav a.app{padding:9px 16px;border:1.5px solid #ffffff80}
+.menue{cursor:pointer}
+.klapp{display:none;position:absolute;inset:68px 0 auto;z-index:6;background:var(--navy);color:#fff;padding:6px var(--rand) 22px;box-shadow:0 18px 30px #06133066}
+.offen .klapp{display:block}
+.offen .kopf{background:var(--navy)}
+.klapp a{display:flex;align-items:center;justify-content:space-between;padding:15px 2px;border-bottom:1px solid #ffffff24;text-decoration:none;font:400 24px/1.1 Anton;text-transform:uppercase;letter-spacing:.4px}
+.klapp a.aktiv{color:#fff;box-shadow:inset 4px 0 var(--orange);padding-left:14px}
+.klapp a.app{margin-top:16px;border:1.5px solid #ffffff80;border-radius:12px;justify-content:center;font:700 17px Inter;text-transform:none;letter-spacing:0;min-height:52px}
+@media(min-width:900px){.klapp{display:none!important}}
+.fuss a{text-decoration:none}.fuss a:hover{text-decoration:underline}
+.fuss .mail{word-break:break-all}
+a.karte{display:block;text-decoration:none}
+.neu a.kl{display:grid}
+.neu .mehr{margin-top:20px}
+
+/* Kopf der Unterseiten */
+.titel{background:var(--navy);color:#fff;padding:34px 0 40px;position:relative;overflow:hidden}
+.titel.bild{background:var(--tief) url(bild/duo_quer.jpg) 60% 40%/cover}
+.titel.bild::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#061330f2 0,#061330b8 60%,#06133080)}
+.titel .w{position:relative}
+.titel h1{font-size:54px;margin-bottom:10px}
+.titel p{color:#dbe2ef;max-width:34em;font-size:18px}
+.abschnitt{padding:44px 0 0}
+.abschnitt:last-of-type{padding-bottom:64px}
+.abschnitt>.w>h2{margin-bottom:6px}
+.abschnitt .ein{color:var(--grau);margin-bottom:20px;max-width:36em}
+.prosa{max-width:46em}
+.prosa h2{font-size:30px;margin:38px 0 10px}
+.prosa h2:first-child{margin-top:0}
+.prosa p,.prosa ul{margin-bottom:14px}
+.prosa ul{list-style:disc;padding-left:22px}
+.prosa a{color:var(--blau);font-weight:600}
+.fehlt{background:#fff;border-radius:12px;box-shadow:inset 5px 0 var(--orange);padding:14px 16px 14px 20px;margin:0 0 16px;color:var(--navy)}
+.fehlt b{display:block}
+
+/* Filter */
+.filter{position:sticky;top:0;z-index:4;background:var(--grund);padding:12px 0;border-bottom:1px solid var(--linie)}
+.filter .w{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.filter button{flex:none;font:700 14px Inter;color:var(--navy);background:#fff;border:1.5px solid var(--linie);border-radius:999px;padding:10px 11px;cursor:pointer;white-space:nowrap}
+.filter button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* Spielzeilen */
+.monat{margin-top:26px}
+.monat>h3{font:400 24px/1.1 Anton;text-transform:uppercase;letter-spacing:.4px;margin-bottom:12px}
+.zeilen{display:grid;gap:10px}
+.zeile{display:grid;grid-template-columns:60px 1fr auto;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:12px;box-shadow:0 4px 12px #0a1f4412}
+.zeile .mitte{min-width:0;overflow-wrap:break-word}
+.zeile .mitte b{display:block;font-size:17px;line-height:1.25}
+.zeile .mitte small{display:block;color:var(--grau);font-size:14.5px;margin-top:2px}
+.zeile .mitte .m{display:inline-block;font:400 14px/1 Anton;text-transform:uppercase;letter-spacing:.5px;color:#fff;background:var(--navy);border-radius:6px;padding:4px 7px;margin-bottom:6px}
+.zeile .mitte .m.heim{background:var(--blau)}
+.zeile>img,.zeile>.ohne{width:46px;height:46px;border-radius:50%;object-fit:cover}
+.zeile>.ohne{display:grid;place-items:center;background:var(--grund);color:var(--grau);font:400 17px Anton}
+.zeit{background:var(--navy);color:#fff;border-radius:10px;padding:7px 10px 8px;text-align:center;font:400 24px/1 Anton;min-width:78px}
+.zeit small{display:block;font:600 12.5px/1.2 Inter;color:var(--hell);margin-top:4px;white-space:nowrap}
+.zeit i{font-style:normal;color:var(--orange)}
+.zeit.n{background:#5b6472}.zeit.n small{color:#e6e9ee}
+.zeile.erg{grid-template-columns:60px 1fr auto}
+.leer{color:var(--grau);padding:18px 0}
+
+/* Tabellen */
+.tabellen{display:grid;gap:18px}
+.tab{width:100%;border-collapse:collapse;font-size:16px}
+.tab th{font:600 13.5px Inter;color:var(--grau);text-align:right;padding:10px 8px 6px}
+.tab th:nth-child(2){text-align:left}
+.tab abbr{text-decoration:none}
+.tab td{padding:10px 6px;border-top:1px solid var(--linie);text-align:right;white-space:nowrap}
+.tab td:first-child,.tab th:first-child{text-align:center;width:40px;padding-left:10px}
+.tab td:nth-child(2){text-align:left;white-space:normal;font-weight:600}
+.tab td:last-child,.tab th:last-child{padding-right:16px}
+.tab td.p{font-weight:800}
+.tab tr.eigen td{background:#f1f3f7}
+.tab tr.eigen td:first-child{box-shadow:inset 5px 0 var(--orange)}
+.tab .breit{display:none}
+.karte .fussz{padding:10px 16px 12px;color:var(--grau);font-size:14.5px;border-top:1px solid var(--linie)}
+
+/* Mannschaften */
+.teams{display:grid;gap:18px}
+.team .innen{padding:18px 16px 18px;display:grid;gap:16px}
+.team .platz{display:flex;align-items:center;gap:14px}
+.team .platz .zahl{flex:none;width:86px;background:var(--navy);color:#fff;border-radius:14px;text-align:center;padding:10px 0 11px;font:400 46px/1 Anton}
+.team .platz .zahl small{display:block;font:600 13px Inter;color:var(--hell);margin-top:4px}
+.team .platz p{color:var(--grau)}.team .platz p b{color:var(--navy);display:block;font-size:19px}
+.team dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
+.team dl div{background:var(--grund);border-radius:12px;padding:10px 6px;text-align:center}
+.team dt{font-size:13.5px;color:var(--grau);font-weight:600}
+.team dd{margin:2px 0 0;font:400 28px/1 Anton}
+.team .naechst{border-top:1px solid var(--linie);padding-top:14px}
+.team .naechst small{display:block;color:var(--grau);font-size:14px;font-weight:600;margin-bottom:2px}
+.team .naechst b{display:block}
+.team .mehr{margin-top:2px}
+.band2{margin-top:56px;background:var(--navy);color:#fff}
+.band2 img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 30%}
+.band2 .w{padding-block:30px 40px}
+.band2 h2{margin-bottom:10px}.band2 p{color:#dbe2ef;margin-bottom:22px;max-width:30em}
+
+/* Training und Kontakt */
+.gross-zeit{display:grid;gap:18px;background:#fff;border-radius:18px;box-shadow:0 6px 18px #0a1f4414;padding:20px;margin-top:-28px;position:relative}
+.gross-zeit .kasten{min-width:0;padding:16px 18px;text-align:center}
+.gross-zeit .kasten b{font-size:54px}.gross-zeit .kasten small{font-size:15px}
+.gross-zeit h2{font-size:32px;margin-bottom:6px}.gross-zeit p{color:var(--grau);margin-bottom:16px}
+.adr{font-size:15.5px;color:var(--grau);margin-top:10px;word-break:break-word}
+.kacheln{display:grid;gap:14px}
+.kachel{background:#fff;border-radius:18px;box-shadow:0 6px 18px #0a1f4414;padding:20px}
+.kachel h2{font-size:28px;margin-bottom:8px}
+.kachel p{color:var(--grau);margin-bottom:14px}
+.kachel .gr{font-weight:700;color:var(--navy);font-size:19px;word-break:break-word}
+.kachel.dunkel{background:var(--navy);color:#fff}.kachel.dunkel p{color:#dbe2ef}
+.kachel.foto{padding:0;overflow:hidden}.kachel.foto img{width:100%;aspect-ratio:16/9;object-fit:cover}.kachel.foto div{padding:20px}
+.abend.eng{padding-top:44px}
+
+/* Nachrichten ganz */
+.artikel{display:grid;gap:20px}
+.artikel article img{width:100%;aspect-ratio:2/1;object-fit:cover}
+.artikel .t{padding:20px 20px 24px}
+.artikel h2{font-size:32px;margin:6px 0 12px}
+.artikel .dat{color:var(--grau);font-size:15px;font-weight:600}
+.artikel p+p{margin-top:12px}
+
+@media(min-width:900px){
+ .wir{align-items:center}.wir figure{min-height:0}.wir figure img{height:auto;aspect-ratio:3/2;object-position:50% 50%}.wir .w{padding-block:28px!important}
+ .klapp{inset:88px 0 auto}
+ .titel{padding:56px 0 64px}.titel h1{font-size:96px}.titel p{font-size:21px}
+ .abschnitt{padding-top:72px}.abschnitt:last-of-type{padding-bottom:104px}
+ .prosa h2{font-size:38px}
+ .zeilen{grid-template-columns:1fr 1fr;gap:14px}
+ .zeile{padding:16px;grid-template-columns:64px 1fr auto}
+ .tabellen{grid-template-columns:repeat(3,1fr);align-items:start}
+ .tabellen.eine{grid-template-columns:minmax(0,720px)}
+ .tabellen.eine .breit{display:table-cell}
+ .teams{grid-template-columns:repeat(3,1fr);gap:24px}
+ .band2{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;margin-top:104px}
+ .band2 img{height:100%;min-height:460px;aspect-ratio:auto}
+ .band2 .w{padding:64px 56px 64px 48px;margin:0;max-width:600px}
+ .gross-zeit{grid-template-columns:auto 1fr;align-items:center;gap:32px;padding:32px;margin-top:-44px}
+ .gross-zeit .kasten{padding:22px 34px}.gross-zeit .kasten b{font-size:84px}
+ .gross-zeit h2{font-size:44px}
+ .kacheln{grid-template-columns:1fr 1fr;gap:24px}.kachel{padding:30px}.kachel h2{font-size:36px}.kachel.foto div{padding:30px}
+ .artikel{grid-template-columns:minmax(0,820px)}.artikel h2{font-size:44px}.artikel .t{padding:30px 34px 36px}
+ .abend.eng{padding-top:72px}
+}

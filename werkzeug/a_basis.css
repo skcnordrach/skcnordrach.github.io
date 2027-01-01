@@ -1,0 +1,117 @@
+@font-face{font-family:Anton;src:url(anton.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--navy:#0a1f44;--tief:#061330;--blau:#1546d8;--orange:#f26010;--grund:#eaedf2;--grau:#5b6472;--linie:#dde2ea;--hell:#cfd8e8;--rand:20px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--grund);color:var(--navy);font:17px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}ol,ul{list-style:none}img{display:block;max-width:100%}a{color:inherit}
+h1,h2,.an{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1.04;letter-spacing:.4px}
+h2{font-size:40px}h3{font-size:20px;line-height:1.25;font-weight:700}
+.w{padding-inline:var(--rand);max-width:1240px;margin-inline:auto}
+.grau{color:var(--grau)}
+svg.i{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* Kopf */
+.kopf{position:absolute;inset:0 0 auto;z-index:5;color:#fff}
+.kopf.fest{position:static;background:var(--navy)}
+.kopf .w{display:flex;align-items:center;gap:12px;height:68px}
+.kopf .marke{display:flex;align-items:center;gap:11px;text-decoration:none}
+.kopf .marke img{width:44px;height:44px;border-radius:50%}
+.kopf .marke b{font:400 25px/1 Anton;text-transform:uppercase;letter-spacing:.5px}
+.kopf nav{display:none;margin-left:auto;gap:34px;align-items:center}
+.kopf nav a{text-decoration:none;font-weight:600;font-size:16px}
+.kopf nav a.app{border:1.5px solid #ffffff80;border-radius:10px;padding:9px 16px}
+.menue{margin-left:auto;display:flex;align-items:center;gap:9px;font:600 16px Inter;color:#fff;background:#ffffff1f;border:0;border-radius:11px;padding:10px 14px;backdrop-filter:blur(6px)}
+.menue i{display:block;width:18px;height:2px;background:#fff;box-shadow:0 6px #fff,0 -6px #fff}
+/* Knöpfe */
+.kn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 24px;border-radius:13px;background:var(--blau);color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+.kn.weiss{background:#fff;color:var(--navy)}
+.kn.glas{background:#ffffff1f;color:#fff;backdrop-filter:blur(6px)}
+.mehr{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--blau);text-decoration:none}
+/* Spielkarte wie im Instagram-Beitrag */
+.karte{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 6px 18px #0a1f441f}
+.band{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--navy);color:#fff;padding:10px 16px;min-height:46px}
+.band b{font:400 20px/1.15 Anton;text-transform:uppercase;letter-spacing:.5px}
+.band span{font-size:14px;color:var(--hell);font-weight:600;white-space:nowrap}
+.marke-s{background:var(--blau);color:#fff!important;font-weight:800!important;font-size:13px!important;letter-spacing:.4px;padding:4px 9px;border-radius:6px}
+.marke-s.n{background:#5b6472}
+.paar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:18px 10px 16px;text-align:center}
+.paar .t img{width:64px;height:64px;object-fit:contain;margin:0 auto 8px}
+.paar .t img.rund{border-radius:50%;object-fit:cover}
+.paar .t b{display:block;font:400 17px/1.15 Anton;text-transform:uppercase;letter-spacing:.3px}
+.paar .t small{display:block;color:var(--grau);font-size:14px;margin-top:2px}
+.kasten{background:var(--navy);color:#fff;border-radius:12px;padding:9px 14px 10px;min-width:112px}
+.kasten b{display:block;font:400 40px/1.05 Anton}
+.kasten b i{font-style:normal;color:var(--orange)}
+.kasten small{display:block;font-size:13.5px;font-weight:600;color:var(--hell);margin-top:3px;white-space:nowrap}
+.unter{border-top:1px solid var(--linie);padding:11px 16px;display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--grau)}
+.unter a{color:var(--blau);font-weight:700;text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+/* Datumsfeld */
+.tag{flex:none;width:60px;background:var(--navy);color:#fff;border-radius:11px;text-align:center;padding:7px 0 8px;font:400 26px/1 Anton}
+.tag small{display:block;font:600 13px/1.2 Inter;color:var(--hell);margin-top:3px}
+/* Fuß */
+.fuss{background:var(--tief);color:var(--hell);padding:44px 0 36px;font-size:16px}
+.fuss .w{display:grid;gap:26px}
+.fuss .oben{display:flex;align-items:center;gap:12px;color:#fff}
+.fuss .oben img{width:52px;height:52px;border-radius:50%}
+.fuss .oben b{font:400 26px/1 Anton;text-transform:uppercase}
+.fuss a{color:#fff}.fuss li{margin:6px 0}
+.fuss .recht{border-top:1px solid #ffffff1f;padding-top:18px;display:flex;gap:22px;flex-wrap:wrap;font-size:15px}
+@media(min-width:900px){
+  :root{--rand:40px}body{font-size:18px}h2{font-size:56px}
+  .kopf .w{height:88px}.kopf .marke img{width:54px;height:54px}.kopf .marke b{font-size:30px}
+  .kopf nav{display:flex}.menue{display:none}
+  .fuss .w{grid-template-columns:1.4fr 1fr 1fr}.fuss .recht{grid-column:1/-1}
+  .paar .t img{width:84px;height:84px}.paar .t b{font-size:21px}.kasten b{font-size:52px}.kasten{min-width:150px;padding:12px 18px 13px}.kasten small{font-size:15px}.band b{font-size:23px}
+}
+
+/* Startseite (Entwurf A „Bahn frei“) */
+.held{position:relative;padding-top:392px;color:#fff;background:var(--navy) url(bild/hero_hoch.webp) 50% 0/100% auto no-repeat}
+.held::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a1f44d9 0,#0a1f4400 120px,#0a1f4400 270px,#0a1f44e0 390px,#0a1f44 470px)}
+.held .w{position:relative;width:100%;padding-bottom:96px}
+.held h1{font-size:64px;margin-bottom:14px}
+.held p.l{font-size:19px;color:#e3e9f4;max-width:30em;margin-bottom:24px}
+.held .kn{width:100%}
+.spiele{margin-top:-62px;position:relative;z-index:2}
+.spiele .reihe{display:grid;gap:14px}
+.spiele h2{display:none}
+.abend{padding:64px 0 0}
+.abend h2{margin-bottom:8px}.abend .ein{color:var(--grau);margin-bottom:26px;max-width:34em}
+.abend ol{display:grid;gap:12px;counter-reset:s}
+.abend li{counter-increment:s;display:grid;grid-template-columns:60px 1fr;gap:16px;align-items:start;background:#fff;border-radius:18px;padding:18px;box-shadow:0 6px 18px #0a1f4414}
+.abend li::before{content:counter(s);display:grid;place-items:center;height:60px;border-radius:12px;background:var(--navy);color:#fff;font:400 34px Anton}
+.abend h3{margin-bottom:3px}.abend li p{color:var(--grau)}
+.wir{margin-top:64px;background:var(--navy);color:#fff}
+.wir figure{position:relative}.wir figure img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 30%}
+.wir figure::after{content:"";position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(180deg,#0a1f4400,#0a1f44)}
+.wir .w{position:relative;margin-top:-54px;padding-bottom:44px}
+.wir h2{margin-bottom:10px}.wir p.l{color:#dbe2ef;margin-bottom:22px;max-width:32em}
+.wir ul{border-top:1px solid #ffffff2e}
+.wir li a{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:15px 0;border-bottom:1px solid #ffffff2e;text-decoration:none}
+.wir li b{font:400 23px/1.1 Anton;text-transform:uppercase;letter-spacing:.4px;display:block}
+.wir li small{font-size:15px;color:var(--hell)}
+.wir li em{font:400 23px Anton;font-style:normal}.wir li em i{font-style:normal;color:var(--orange)}
+.neu{padding:64px 0}.neu h2{margin-bottom:20px}
+.neu .gross img{width:100%;aspect-ratio:2/1;object-fit:cover}
+.neu .gross .t{padding:20px 20px 22px}.neu .gross h3{font:400 30px/1.08 Anton;text-transform:uppercase;letter-spacing:.3px;margin-bottom:10px}
+.neu .dat{color:var(--grau);font-size:15px;margin-top:12px}
+.neu .kl{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;padding:12px;margin-top:12px}
+.neu .kl img{width:96px;height:96px;object-fit:cover;border-radius:12px}.neu .kl h3{font-size:18px}.neu .kl .dat{margin-top:4px}
+.neu .mehr{margin-top:20px}
+.live{position:relative;background:var(--tief) url(bild/duo_quer.jpg) 70% 50%/cover;color:#fff}
+.live::before{content:"";position:absolute;inset:0;background:#061330b8}
+.live .w{position:relative;padding-block:56px}
+.live h2{margin-bottom:10px}.live p{color:#dbe2ef;margin-bottom:22px;max-width:30em}
+@media(min-width:900px){
+ .held{min-height:860px;padding-top:0;display:flex;align-items:flex-end;background:var(--navy) url(bild/hero_quer.webp) 50% 40%/cover}
+ .held::before{background:linear-gradient(180deg,#0a1f44d9 0,#0a1f4400 20%),linear-gradient(90deg,#0a1f44f2 0,#0a1f44b3 34%,#0a1f4400 62%),linear-gradient(0deg,#0a1f44 0,#0a1f4400 34%)}
+ .held .w{padding-bottom:170px}.held h1{font-size:148px;max-width:6.2em;margin-bottom:22px}.held p.l{font-size:23px;margin-bottom:32px}.held .kn{width:auto}
+ .spiele{margin-top:-104px}.spiele .reihe{grid-template-columns:1fr 1fr;gap:24px}
+ .abend{padding-top:104px}.abend ol{grid-template-columns:repeat(3,1fr);gap:24px}.abend li{grid-template-columns:1fr;padding:28px}.abend li::before{width:72px;height:72px;font-size:40px}
+ .wir{margin-top:104px;display:grid;grid-template-columns:1.15fr 1fr;align-items:stretch}
+ .wir figure img{height:100%;aspect-ratio:auto;object-position:50% 20%}.wir figure{min-height:600px}.wir figure::after{inset:0 0 0 auto;width:40%;height:auto;background:linear-gradient(90deg,#0a1f4400,#0a1f44)}
+ .wir .w{margin:0;padding:84px 56px 84px 24px;align-self:center;max-width:620px}
+ .wir li b,.wir li em{font-size:28px}
+ .neu{padding:104px 0}.neu .raster{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start}
+ .neu .gross h3{font-size:40px}.neu .gross .t{padding:28px 30px 30px}
+ .neu .kl{margin:0 0 16px;grid-template-columns:150px 1fr;padding:14px}.neu .kl img{width:150px;height:126px}.neu .kl h3{font-size:21px}
+ .live .w{padding-block:96px}
+}
