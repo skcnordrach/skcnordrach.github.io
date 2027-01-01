@@ -1,0 +1,951 @@
+{
+ "news": [],
+ "spiele": [
+  {
+   "anpfiff": "2026-09-19 16:00",
+   "gegner": "SG ESV FR/Buggingen 1",
+   "heim": false,
+   "kegel": [
+    3271,
+    3259
+   ],
+   "m": 1,
+   "mp": [
+    5.0,
+    3.0
+   ],
+   "ort": "ESV-Sportheim Freiburg",
+   "tag": 1
+  },
+  {
+   "anpfiff": "2026-09-19 16:15",
+   "gegner": "KSC Wehr-Öflingen X1",
+   "heim": false,
+   "kegel": [
+    2786,
+    2810
+   ],
+   "m": 2,
+   "mp": [
+    4.0,
+    4.0
+   ],
+   "ort": "Gasthaus zur Säge Wehr-Öflingen",
+   "tag": 1
+  },
+  {
+   "anpfiff": "2026-09-26 13:00",
+   "gegner": "Germania Winzeln 1",
+   "heim": true,
+   "kegel": [
+    3324,
+    3197
+   ],
+   "m": 1,
+   "mp": [
+    6.0,
+    2.0
+   ],
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 2
+  },
+  {
+   "anpfiff": "2026-09-26 13:00",
+   "gegner": "SKC 87 Freudenstadt X1",
+   "heim": false,
+   "kegel": [
+    1804,
+    1747
+   ],
+   "m": 3,
+   "mp": [
+    5.0,
+    1.0
+   ],
+   "ort": "Untere Mühle Alpirsbach",
+   "tag": 2
+  },
+  {
+   "anpfiff": "2026-09-26 16:15",
+   "gegner": "SKC Rammersweier X1",
+   "heim": true,
+   "kegel": [
+    3125,
+    3142
+   ],
+   "m": 2,
+   "mp": [
+    3.0,
+    5.0
+   ],
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 2
+  },
+  {
+   "anpfiff": "2026-10-03 13:00",
+   "gegner": "SKV Bonndorf 1",
+   "heim": true,
+   "kegel": null,
+   "m": 1,
+   "mp": [
+    0.0,
+    8.0
+   ],
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 3
+  },
+  {
+   "anpfiff": "2026-10-03 16:15",
+   "gegner": "KSC Marlen X1",
+   "heim": true,
+   "kegel": [
+    3160,
+    2964
+   ],
+   "m": 2,
+   "mp": [
+    5.0,
+    3.0
+   ],
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 3
+  },
+  {
+   "anpfiff": "2026-10-04 11:00",
+   "gegner": "SKC BW Ödsbach X2",
+   "heim": true,
+   "kegel": [
+    1737,
+    1837
+   ],
+   "m": 3,
+   "mp": [
+    1.0,
+    5.0
+   ],
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 3
+  },
+  {
+   "anpfiff": "2026-10-10 12:00",
+   "gegner": "SKC Unterharmersbach X1",
+   "heim": false,
+   "kegel": [
+    3096,
+    3190
+   ],
+   "m": 2,
+   "mp": [
+    3.0,
+    5.0
+   ],
+   "ort": "Grüner Hof Zell a.H.",
+   "tag": 4
+  },
+  {
+   "anpfiff": "2026-10-10 16:45",
+   "gegner": "KC Fortuna Neuenburg X1",
+   "heim": false,
+   "kegel": [
+    1852,
+    1843
+   ],
+   "m": 3,
+   "mp": [
+    4.0,
+    2.0
+   ],
+   "ort": "Stadthaus Neuenburg",
+   "tag": 4
+  },
+  {
+   "anpfiff": "2026-10-10 17:00",
+   "gegner": "KSC Önsbach 2",
+   "heim": false,
+   "kegel": [
+    3146,
+    3328
+   ],
+   "m": 1,
+   "mp": [
+    2.0,
+    6.0
+   ],
+   "ort": "Kegelcenter Önsbach",
+   "tag": 4
+  },
+  {
+   "anpfiff": "2026-10-31 13:00",
+   "gegner": "SKF 93 Lahr 1",
+   "heim": true,
+   "kegel": [
+    3335,
+    3261
+   ],
+   "m": 1,
+   "mp": [
+    5.0,
+    3.0
+   ],
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 5
+  },
+  {
+   "anpfiff": "2026-10-31 16:15",
+   "gegner": "SKF 93 Lahr X1",
+   "heim": true,
+   "kegel": [
+    3187,
+    3065
+   ],
+   "m": 2,
+   "mp": [
+    5.0,
+    3.0
+   ],
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 5
+  },
+  {
+   "anpfiff": "2026-11-01 11:00",
+   "gegner": "SKC 87 Lahr X1",
+   "heim": false,
+   "kegel": [
+    1948,
+    2038
+   ],
+   "m": 3,
+   "mp": [
+    2.0,
+    4.0
+   ],
+   "ort": "Ninepin Kegelcenter Lahr",
+   "tag": 5
+  },
+  {
+   "anpfiff": "2026-11-07 15:30",
+   "gegner": "SG Wolftal 3",
+   "heim": false,
+   "kegel": [
+    3178,
+    3115
+   ],
+   "m": 1,
+   "mp": [
+    5.0,
+    3.0
+   ],
+   "ort": "Herrengarten Wolfach",
+   "tag": 6
+  },
+  {
+   "anpfiff": "2026-11-07 16:00",
+   "gegner": "SKC Unterharmersbach X2",
+   "heim": true,
+   "kegel": [
+    1990,
+    1780
+   ],
+   "m": 3,
+   "mp": [
+    6.0,
+    0.0
+   ],
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 6
+  },
+  {
+   "anpfiff": "2026-11-08 12:00",
+   "gegner": "SG Wolftal X2",
+   "heim": false,
+   "kegel": [
+    2841,
+    3030
+   ],
+   "m": 2,
+   "mp": [
+    2.0,
+    6.0
+   ],
+   "ort": "Herrengarten Wolfach",
+   "tag": 6
+  },
+  {
+   "anpfiff": "2026-11-14 12:30",
+   "gegner": "SG Lahr X1",
+   "heim": false,
+   "kegel": [
+    1873,
+    1863
+   ],
+   "m": 3,
+   "mp": [
+    3.0,
+    3.0
+   ],
+   "ort": "Ninepin Kegelcenter Lahr",
+   "tag": 7
+  },
+  {
+   "anpfiff": "2026-11-14 13:00",
+   "gegner": "KSC Immendingen 1",
+   "heim": true,
+   "kegel": [
+    3312,
+    3232
+   ],
+   "m": 1,
+   "mp": [
+    6.0,
+    2.0
+   ],
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 7
+  },
+  {
+   "anpfiff": "2026-11-14 16:15",
+   "gegner": "SKC Biberach M1",
+   "heim": true,
+   "kegel": [
+    3066,
+    3058
+   ],
+   "m": 2,
+   "mp": [
+    5.0,
+    3.0
+   ],
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 7
+  },
+  {
+   "anpfiff": "2026-11-28 15:30",
+   "gegner": "SG Lahr 1",
+   "heim": false,
+   "kegel": [
+    3061,
+    3219
+   ],
+   "m": 1,
+   "mp": [
+    2.0,
+    6.0
+   ],
+   "ort": "Ninepin Kegelcenter Lahr",
+   "tag": 8
+  },
+  {
+   "anpfiff": "2026-11-28 17:00",
+   "gegner": "SKC Scherzh./Helmlingen X1",
+   "heim": false,
+   "kegel": [
+    3051,
+    3048
+   ],
+   "m": 2,
+   "mp": [
+    5.0,
+    3.0
+   ],
+   "ort": "Kegelcenter Önsbach",
+   "tag": 8
+  },
+  {
+   "anpfiff": "2026-11-28 17:15",
+   "gegner": "KSC Wehr-Öflingen X2",
+   "heim": false,
+   "kegel": [
+    1599,
+    1824
+   ],
+   "m": 3,
+   "mp": [
+    1.0,
+    5.0
+   ],
+   "ort": "Gasthaus zur Säge Wehr-Öflingen",
+   "tag": 8
+  },
+  {
+   "anpfiff": "2026-12-12 13:00",
+   "gegner": "SG RW Unterk./Post Furtw. 1",
+   "heim": true,
+   "kegel": [
+    3279,
+    3241
+   ],
+   "m": 1,
+   "mp": [
+    5.0,
+    3.0
+   ],
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 9
+  },
+  {
+   "anpfiff": "2026-12-12 16:00",
+   "gegner": "GSV Freiburg X1",
+   "heim": false,
+   "kegel": [
+    1954,
+    2061
+   ],
+   "m": 3,
+   "mp": [
+    1.0,
+    5.0
+   ],
+   "ort": "Kegelsporthalle Freiburg",
+   "tag": 9
+  },
+  {
+   "anpfiff": "2026-12-12 16:15",
+   "gegner": "SKC Goldene 9 Lahr X1",
+   "heim": true,
+   "kegel": [
+    3144,
+    3058
+   ],
+   "m": 2,
+   "mp": [
+    6.0,
+    2.0
+   ],
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 9
+  },
+  {
+   "anpfiff": "2027-01-09 13:00",
+   "gegner": "SG ESV FR/Buggingen 1",
+   "heim": true,
+   "kegel": null,
+   "m": 1,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 10
+  },
+  {
+   "anpfiff": "2027-01-09 16:15",
+   "gegner": "KSC Wehr-Öflingen X1",
+   "heim": true,
+   "kegel": null,
+   "m": 2,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 10
+  },
+  {
+   "anpfiff": "2027-01-10 15:00",
+   "gegner": "SG ESV FR/Buggingen X3",
+   "heim": false,
+   "kegel": null,
+   "m": 3,
+   "mp": null,
+   "ort": "ESV-Sportheim Freiburg",
+   "tag": 10
+  },
+  {
+   "anpfiff": "2027-01-16 12:00",
+   "gegner": "Germania Winzeln 1",
+   "heim": false,
+   "kegel": null,
+   "m": 1,
+   "mp": null,
+   "ort": "Kegelstüble Winzeln",
+   "tag": 11
+  },
+  {
+   "anpfiff": "2027-01-16 16:00",
+   "gegner": "SKC Rammersweier X1",
+   "heim": false,
+   "kegel": null,
+   "m": 2,
+   "mp": null,
+   "ort": "Keglerschenke Menkens",
+   "tag": 11
+  },
+  {
+   "anpfiff": "2027-01-16 16:00",
+   "gegner": "SKC 87 Freudenstadt X1",
+   "heim": true,
+   "kegel": null,
+   "m": 3,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 11
+  },
+  {
+   "anpfiff": "2027-01-23 12:00",
+   "gegner": "SKV Bonndorf 1",
+   "heim": false,
+   "kegel": null,
+   "m": 1,
+   "mp": null,
+   "ort": "Kegelstüble Bonndorf",
+   "tag": 12
+  },
+  {
+   "anpfiff": "2027-01-23 12:00",
+   "gegner": "SKC BW Ödsbach X2",
+   "heim": false,
+   "kegel": null,
+   "m": 3,
+   "mp": null,
+   "ort": "Schützenhaus Offenburg",
+   "tag": 12
+  },
+  {
+   "anpfiff": "2027-01-24 11:00",
+   "gegner": "KSC Marlen X1",
+   "heim": false,
+   "kegel": null,
+   "m": 2,
+   "mp": null,
+   "ort": "Edwin Bühler Halle Goldscheuer",
+   "tag": 12
+  },
+  {
+   "anpfiff": "2027-02-27 13:00",
+   "gegner": "KSC Önsbach 2",
+   "heim": true,
+   "kegel": null,
+   "m": 1,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 13
+  },
+  {
+   "anpfiff": "2027-02-27 16:15",
+   "gegner": "SKC Unterharmersbach X1",
+   "heim": true,
+   "kegel": null,
+   "m": 2,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 13
+  },
+  {
+   "anpfiff": "2027-02-28 11:00",
+   "gegner": "KC Fortuna Neuenburg X1",
+   "heim": true,
+   "kegel": null,
+   "m": 3,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 13
+  },
+  {
+   "anpfiff": "2027-03-06 16:00",
+   "gegner": "SKC 87 Lahr X1",
+   "heim": true,
+   "kegel": null,
+   "m": 3,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 14
+  },
+  {
+   "anpfiff": "2027-03-07 12:00",
+   "gegner": "SKF 93 Lahr 1",
+   "heim": false,
+   "kegel": null,
+   "m": 1,
+   "mp": null,
+   "ort": "Ninepin Kegelcenter Lahr",
+   "tag": 14
+  },
+  {
+   "anpfiff": "2027-03-07 15:30",
+   "gegner": "SKF 93 Lahr X1",
+   "heim": false,
+   "kegel": null,
+   "m": 2,
+   "mp": null,
+   "ort": "Ninepin Kegelcenter Lahr",
+   "tag": 14
+  },
+  {
+   "anpfiff": "2027-03-13 13:00",
+   "gegner": "SG Wolftal 3",
+   "heim": true,
+   "kegel": null,
+   "m": 1,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 15
+  },
+  {
+   "anpfiff": "2027-03-13 16:15",
+   "gegner": "SG Wolftal X2",
+   "heim": true,
+   "kegel": null,
+   "m": 2,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 15
+  },
+  {
+   "anpfiff": "2027-03-14 16:00",
+   "gegner": "SKC Unterharmersbach X2",
+   "heim": false,
+   "kegel": null,
+   "m": 3,
+   "mp": null,
+   "ort": "Grüner Hof Zell a.H.",
+   "tag": 15
+  },
+  {
+   "anpfiff": "2027-03-20 12:00",
+   "gegner": "SKC Biberach M1",
+   "heim": false,
+   "kegel": null,
+   "m": 2,
+   "mp": null,
+   "ort": "Keglerschenke Menkens",
+   "tag": 16
+  },
+  {
+   "anpfiff": "2027-03-20 16:00",
+   "gegner": "KSC Immendingen 1",
+   "heim": false,
+   "kegel": null,
+   "m": 1,
+   "mp": null,
+   "ort": "Gaststätte Hauser Hattingen",
+   "tag": 16
+  },
+  {
+   "anpfiff": "2027-03-20 16:00",
+   "gegner": "SG Lahr X1",
+   "heim": true,
+   "kegel": null,
+   "m": 3,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 16
+  },
+  {
+   "anpfiff": "2027-04-10 13:00",
+   "gegner": "SG Lahr 1",
+   "heim": true,
+   "kegel": null,
+   "m": 1,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 17
+  },
+  {
+   "anpfiff": "2027-04-10 16:15",
+   "gegner": "SKC Scherzh./Helmlingen X1",
+   "heim": true,
+   "kegel": null,
+   "m": 2,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 17
+  },
+  {
+   "anpfiff": "2027-04-11 11:00",
+   "gegner": "KSC Wehr-Öflingen X2",
+   "heim": true,
+   "kegel": null,
+   "m": 3,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 17
+  },
+  {
+   "anpfiff": "2027-04-17 13:30",
+   "gegner": "SG RW Unterk./Post Furtw. 1",
+   "heim": false,
+   "kegel": null,
+   "m": 1,
+   "mp": null,
+   "ort": "SAVE am Schloßberg Unterkirnach",
+   "tag": 18
+  },
+  {
+   "anpfiff": "2027-04-17 16:00",
+   "gegner": "GSV Freiburg X1",
+   "heim": true,
+   "kegel": null,
+   "m": 3,
+   "mp": null,
+   "ort": "Hans-Jakob Kegelstüble Nordrach",
+   "tag": 18
+  },
+  {
+   "anpfiff": "2027-04-18 11:00",
+   "gegner": "SKC Goldene 9 Lahr X1",
+   "heim": false,
+   "kegel": null,
+   "m": 2,
+   "mp": null,
+   "ort": "Schützenhaus Offenburg",
+   "tag": 18
+  }
+ ],
+ "tabellen": [
+  {
+   "liga": "Landesliga Männer",
+   "m": 1,
+   "stand": "So. 13.12.2026 16:25",
+   "zeilen": [
+    {
+     "kegel": 3376,
+     "mp": 46,
+     "pl": 1,
+     "sp": 9,
+     "team": "SKV Bonndorf 1",
+     "tp": "13:5"
+    },
+    {
+     "kegel": 3276,
+     "mp": 46,
+     "pl": 2,
+     "sp": 9,
+     "team": "SG RW Unterk./Post Furtw. 1",
+     "tp": "12:6"
+    },
+    {
+     "kegel": 3238,
+     "mp": 36,
+     "pl": 3,
+     "sp": 9,
+     "team": "SKC Nordrach 1",
+     "tp": "12:6"
+    },
+    {
+     "kegel": 3272,
+     "mp": 38,
+     "pl": 4,
+     "sp": 9,
+     "team": "KSC Önsbach 2",
+     "tp": "11:7"
+    },
+    {
+     "kegel": 3238,
+     "mp": 41,
+     "pl": 5,
+     "sp": 9,
+     "team": "SG Lahr 1",
+     "tp": "10:8"
+    },
+    {
+     "kegel": 3248,
+     "mp": 32,
+     "pl": 6,
+     "sp": 9,
+     "team": "SG ESV FR/Buggingen 1",
+     "tp": "8:10"
+    },
+    {
+     "kegel": 3152,
+     "mp": 32,
+     "pl": 7,
+     "sp": 9,
+     "team": "SG Wolftal 3",
+     "tp": "7:11"
+    },
+    {
+     "kegel": 3259,
+     "mp": 30,
+     "pl": 8,
+     "sp": 9,
+     "team": "Germania Winzeln 1",
+     "tp": "7:11"
+    },
+    {
+     "kegel": 3258,
+     "mp": 33,
+     "pl": 9,
+     "sp": 9,
+     "team": "KSC Immendingen 1",
+     "tp": "6:12"
+    },
+    {
+     "kegel": 3169,
+     "mp": 26,
+     "pl": 10,
+     "sp": 9,
+     "team": "SKF 93 Lahr 1",
+     "tp": "4:14"
+    }
+   ]
+  },
+  {
+   "liga": "Bezirksklasse B",
+   "m": 2,
+   "stand": "So. 13.12.2026 19:45",
+   "zeilen": [
+    {
+     "kegel": 3100,
+     "mp": 47,
+     "pl": 1,
+     "sp": 9,
+     "team": "SKC Unterharmersbach X1",
+     "tp": "15:3"
+    },
+    {
+     "kegel": 2958,
+     "mp": 40,
+     "pl": 2,
+     "sp": 9,
+     "team": "SG Wolftal X2",
+     "tp": "11:7"
+    },
+    {
+     "kegel": 3051,
+     "mp": 38,
+     "pl": 3,
+     "sp": 9,
+     "team": "SKC Nordrach X1",
+     "tp": "11:7"
+    },
+    {
+     "kegel": 3019,
+     "mp": 33,
+     "pl": 4,
+     "sp": 8,
+     "team": "SKC Rammersweier X1",
+     "tp": "10:6"
+    },
+    {
+     "kegel": 2922,
+     "mp": 34,
+     "pl": 5,
+     "sp": 8,
+     "team": "KSC Wehr-Öflingen X1",
+     "tp": "9:7"
+    },
+    {
+     "kegel": 3061,
+     "mp": 35,
+     "pl": 6,
+     "sp": 9,
+     "team": "SKC Goldene 9 Lahr X1",
+     "tp": "8:10"
+    },
+    {
+     "kegel": 3015,
+     "mp": 29,
+     "pl": 7,
+     "sp": 8,
+     "team": "SKC Scherzh./Helmlingen X1",
+     "tp": "7:9"
+    },
+    {
+     "kegel": 2968,
+     "mp": 34,
+     "pl": 8,
+     "sp": 9,
+     "team": "SKC Biberach M1",
+     "tp": "7:11"
+    },
+    {
+     "kegel": 2993,
+     "mp": 31,
+     "pl": 9,
+     "sp": 9,
+     "team": "KSC Marlen X1",
+     "tp": "5:13"
+    },
+    {
+     "kegel": 2935,
+     "mp": 23,
+     "pl": 10,
+     "sp": 8,
+     "team": "SKF 93 Lahr X1",
+     "tp": "3:13"
+    }
+   ]
+  },
+  {
+   "liga": "Bezirksklasse 4er",
+   "m": 3,
+   "stand": "So. 13.12.2026 19:46",
+   "zeilen": [
+    {
+     "kegel": 1990,
+     "mp": 44,
+     "pl": 1,
+     "sp": 9,
+     "team": "SKC 87 Lahr X1",
+     "tp": "18:0"
+    },
+    {
+     "kegel": 1947,
+     "mp": 38,
+     "pl": 2,
+     "sp": 9,
+     "team": "GSV Freiburg X1",
+     "tp": "15:3"
+    },
+    {
+     "kegel": 1854,
+     "mp": 30,
+     "pl": 3,
+     "sp": 10,
+     "team": "SKC 87 Freudenstadt X1",
+     "tp": "10:10"
+    },
+    {
+     "kegel": 1893,
+     "mp": 27,
+     "pl": 4,
+     "sp": 9,
+     "team": "SKC BW Ödsbach X2",
+     "tp": "9:9"
+    },
+    {
+     "kegel": 1867,
+     "mp": 27,
+     "pl": 5,
+     "sp": 9,
+     "team": "SG Lahr X1",
+     "tp": "9:9"
+    },
+    {
+     "kegel": 1867,
+     "mp": 27,
+     "pl": 6,
+     "sp": 9,
+     "team": "SKC Nordrach X2",
+     "tp": "9:9"
+    },
+    {
+     "kegel": 1876,
+     "mp": 24,
+     "pl": 7,
+     "sp": 9,
+     "team": "SG ESV FR/Buggingen X3",
+     "tp": "8:10"
+    },
+    {
+     "kegel": 1857,
+     "mp": 23,
+     "pl": 8,
+     "sp": 8,
+     "team": "KC Fortuna Neuenburg X1",
+     "tp": "6:10"
+    },
+    {
+     "kegel": 1791,
+     "mp": 21,
+     "pl": 9,
+     "sp": 9,
+     "team": "KSC Wehr-Öflingen X2",
+     "tp": "5:13"
+    },
+    {
+     "kegel": 1765,
+     "mp": 9,
+     "pl": 10,
+     "sp": 9,
+     "team": "SKC Unterharmersbach X2",
+     "tp": "1:17"
+    }
+   ]
+  }
+ ]
+}
