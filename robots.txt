@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://skcnordrach.github.io/sitemap.xml
