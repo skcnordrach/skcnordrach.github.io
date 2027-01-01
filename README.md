@@ -11,7 +11,8 @@ cd werkzeug
 python3 bau.py ..
 ```
 
-- `werkzeug/daten.py`: Spielplan, Ergebnisse, Tabellen und Nachrichten. Enthält nur, was öffentlich sein darf, keine Namen einzelner Spieler.
+- `werkzeug/hole.py`: holt den aktuellen Stand aus der Vereins-App nach `werkzeug/stand.json`. Das erledigt einmal je Stunde `.github/workflows/kopie.yml`.
+- `werkzeug/daten.py`: fester Stand als Ersatz, falls `stand.json` fehlt. Beides enthält nur, was öffentlich sein darf, keine Namen einzelner Spieler.
 - `werkzeug/bau.py`: Aufbau und Texte aller Seiten.
 - `site.css`: Gestaltung (`werkzeug/a_basis.css` und `werkzeug/neu.css` zusammen).
 - `werkzeug/shot.js` und `werkzeug/klick.js`: Prüfungen mit Playwright.

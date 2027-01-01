@@ -14,7 +14,22 @@ MAIL = 'skcnordrach@gmail.com'
 YT = 'https://www.youtube.com/@SKCNordrach'
 APP = 'https://skc-nordrach.github.io/'
 KARTE = 'https://www.google.com/maps/search/?api=1&query=Im+Dorf+29%2C+77787+Nordrach'
+MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
 HEUTE = datetime.date.fromisoformat(STAND)
+# Gibt es stand.json (von hole.py, stündlich aus der App), ersetzt sie die festen Daten aus daten.py.
+NEWSBILD = ['d_schrift.jpg', 'd_kugeln.jpg', 'd_logo.jpg', 'd_anlauf.jpg']
+if os.path.exists('stand.json'):
+    import zoneinfo
+    _d = json.load(open('stand.json'))
+    _z = lambda x: '' if x is None else str(int(x)) if float(x) == int(x) else str(x)
+    SPIELE = '\n'.join('|'.join([str(x['m']), str(x['tag']), x['anpfiff'], 'H' if x['heim'] else 'A', x['gegner'].replace('|', '/'), (x['ort'] or '').replace('|', '/'), '',
+        _z(x['mp'][0]) if x['mp'] else '', _z(x['mp'][1]) if x['mp'] else '', _z(x['kegel'][0]) if x['kegel'] else '', _z(x['kegel'][1]) if x['kegel'] else '']) for x in _d['spiele'])
+    TABELLEN = '\n'.join('|'.join([str(t['m'])] + [str(r[k]).replace('|', '/') for k in ('pl', 'team', 'sp', 'tp', 'mp', 'kegel')]) for t in _d['tabellen'] for r in t['zeilen'])
+    _s = re.search(r'(\d{1,2})\.(\d{1,2})\.(\d{4})', _d['tabellen'][0].get('stand') or '')
+    if _s: TABELLE_STAND = f'{int(_s.group(1))}. {MON[int(_s.group(2))-1]} {_s.group(3)}'
+    NEWS = [(x['datum'], html.escape(x['titel']), NEWSBILD[x['id'] % len(NEWSBILD)],
+             [html.escape(p.strip()).replace('\n', '<br>') for p in re.split(r'\n\s*\n', x['text']) if p.strip()] or ['']) for x in _d['news']]
+    HEUTE = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Berlin')).date()
 MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
 MK = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez']
 WT = ['Mo.','Di.','Mi.','Do.','Fr.','Sa.','So.']
@@ -45,13 +60,15 @@ def bild(g, klasse=''):
     return f'<span class="ohne" aria-hidden="true">{k}</span>'
 def tsd(n): return f'{int(n):,}'.replace(',', '.')
 
+def pkt(x): return str(int(x)) if x == int(x) else str(x).replace('.', ',')
 class Spiel:
     def __init__(s, z):
         f = z.split('|')
         s.m, s.tag = int(f[0]), int(f[1])
         s.zeit = datetime.datetime.strptime(f[2], '%Y-%m-%d %H:%M')
         s.heim, s.gegner, s.ort = f[3] == 'H', f[4], f[5]
-        s.a = int(f[7]) if f[7] else None; s.b = int(f[8]) if f[8] else None
+        s.a = float(f[7]) if f[7] else None; s.b = float(f[8]) if f[8] else None   # halbe Punkte sind möglich
+        s.at, s.bt = (pkt(s.a), pkt(s.b)) if s.a is not None else ('', '')
         s.ka = int(f[9]) if f[9] else None; s.kb = int(f[10]) if f[10] else None
     @property
     def datum(s): return f'{WT[s.zeit.weekday()]} {s.zeit.day}. {MON[s.zeit.month-1]}'
@@ -115,7 +132,7 @@ def zeile(s):
     art = 'Sieg' if s.a > s.b else 'Niederlage' if s.a < s.b else 'Unentschieden'
     keg = f', {tsd(s.ka)} zu {tsd(s.kb)} Kegel' if s.ka else ''
     txt = f'<b>{"gegen" if s.heim else "bei"} {nm(s.gegner)}</b><small>{art}{keg}</small>'
-    erg = f'<div class="zeit{" n" if s.a < s.b else ""}" aria-label="{s.a} zu {s.b}">{s.a}:{s.b}<small>{"Heim" if s.heim else "Auswärts"}</small></div>'
+    erg = f'<div class="zeit{" n" if s.a < s.b else ""}" aria-label="{s.at} zu {s.bt}">{s.at}:{s.bt}<small>{"Heim" if s.heim else "Auswärts"}</small></div>'
     return f'<div class="zeile erg" data-m="{s.m}">{d}<div class="mitte">{wer}{txt}</div>{erg}</div>'
 def monate(liste):
     aus, akt = '', None
@@ -142,19 +159,24 @@ MAILKNOPF = f'<a class="kn" href="mailto:{MAIL}?subject=Probetraining">{I["brief
 # ---------- Start ----------
 heim = [s for s in KOMMT if s.heim][:2]
 mliste = ''.join(f'<li><a href="mannschaften.html#m{m}"><span><b>Mannschaft {m}</b><small>{LIGA[m][0]}{"" if m == 1 else ", gemischt"}</small></span><em><i>{platz(m)}.</i> Platz</em>{I["pfeil"]}</a></li>' for m in (1, 2, 3))
-n = NEWS
+def aktuelles_start():
+    n = NEWS
+    if not n: return ''
+    kl = ''.join(f'<a class="karte kl" href="aktuelles.html#n{i}"><img src="bild/{x[2]}" alt="" loading="lazy"><div><h3>{x[1]}</h3><p class="dat">{dat(x[0])}</p></div></a>' for i, x in enumerate(n) if i in (1, 2))
+    return f'''<section class="neu"><div class="w"><h2>Aktuelles</h2><div class="raster"><a class="karte gross" href="aktuelles.html#n0"><img src="bild/{n[0][2]}" alt="" loading="lazy"><div class="t"><h3>{n[0][1]}</h3><p>{n[0][3][0]}</p><p class="dat">{dat(n[0][0])}</p></div></a>
+<div>{kl}<a class="mehr" href="aktuelles.html">Alle Nachrichten{I['pfeil']}</a></div></div></div></section>'''
+AKT = aktuelles_start()
 seite('index.html', 'Start', 'Sport-Kegel-Club Nordrach: Training dienstags ab 17 Uhr, drei Mannschaften, Heimspiele im Hans-Jakob Kegelstüble und live auf YouTube.', f'''
 <section class="held"><div class="w"><h1>Dienstag ist Kegelabend</h1><p class="l">Training ab 17 Uhr auf unseren vier Bahnen. Schau zu oder wirf gleich selbst mit.</p><a class="kn weiss" href="training.html">So läuft dein erster Abend</a></div></section>
 <section class="spiele"><div class="w"><h2>Nächste Heimspiele</h2><div class="reihe">{''.join(karte(s) for s in heim)}</div></div></section>
 <section class="abend"><div class="w"><h2>Dein erster Abend</h2><p class="ein">Vorkenntnisse brauchst du keine. So läuft es ab:</p>{SCHRITTE}</div></section>
 <section class="wir"><figure><img src="bild/gruppe.jpg" alt="Mitglieder des SKC Nordrach in Vereinskleidung vor dem Schriftzug der Bahn" loading="lazy" width="1920" height="1200"></figure><div class="w"><h2>Drei Mannschaften, ein Verein</h2><p class="l">Von der Landesliga bis zur Bezirksklasse: Bei uns findet jede und jeder einen Platz.</p><ul>{mliste}</ul></div></section>
-<section class="neu"><div class="w"><h2>Aktuelles</h2><div class="raster"><a class="karte gross" href="aktuelles.html#n0"><img src="bild/{n[0][2]}" alt="" loading="lazy"><div class="t"><h3>{n[0][1]}</h3><p>{n[0][3][0]}</p><p class="dat">{dat(n[0][0])}</p></div></a>
-<div>{''.join(f'<a class="karte kl" href="aktuelles.html#n{i}"><img src="bild/{x[2]}" alt="" loading="lazy"><div><h3>{x[1]}</h3><p class="dat">{dat(x[0])}</p></div></a>' for i, x in enumerate(n) if i in (1, 2))}<a class="mehr" href="aktuelles.html">Alle Nachrichten{I['pfeil']}</a></div></div></div></section>
+{AKT}
 <section class="live"><div class="w"><h2>Heimspiele live</h2><p>Du kannst nicht nach Nordrach kommen? Wir übertragen unsere Heimspiele auf YouTube.</p><a class="kn weiss" href="{YT}" target="_blank" rel="noopener">{I['play']}Zum Kanal auf YouTube</a></div></section>''', fest=False)
 
 # ---------- Aktuelles ----------
 art = ''.join(f'<article class="karte" id="n{i}"><img src="bild/{b}" alt="" loading="lazy"><div class="t"><p class="dat">{dat(d)}</p><h2>{t}</h2>{"".join(f"<p>{p}</p>" for p in ab)}</div></article>' for i, (d, t, b, ab) in enumerate(NEWS))
-seite('aktuelles.html', 'Aktuelles', 'Nachrichten aus dem Sport-Kegel-Club Nordrach.', titel('Aktuelles', 'Was im Verein gerade passiert.') + f'<section class="abschnitt"><div class="w"><div class="artikel">{art}</div></div></section>')
+seite('aktuelles.html', 'Aktuelles', 'Nachrichten aus dem Sport-Kegel-Club Nordrach.', titel('Aktuelles', 'Was im Verein gerade passiert.') + f'<section class="abschnitt"><div class="w"><div class="artikel">{art}</div>{"" if NEWS else "<p class=leer>Im Moment gibt es keine Nachrichten.</p>"}</div></section>')
 
 # ---------- Spiele ----------
 filt = '<div class="filter"><div class="w" role="group" aria-label="Mannschaft wählen"><button type="button" data-f="0" aria-pressed="true">Alle</button>' + ''.join(f'<button type="button" data-f="{m}" aria-pressed="false">Mannschaft {m}</button>' for m in (1, 2, 3)) + '</div></div>'
@@ -171,7 +193,7 @@ def team(m):
     return f'''<article class="karte team" id="m{m}"><div class="band"><b>Mannschaft {m}</b><span>{LIGA[m][0]}</span></div><div class="innen">
 <div class="platz"><div class="zahl">{platz(m)}.<small>Platz</small></div><p><b>{LIGA[m][0]}</b>{LIGA[m][1]}</p></div>
 <dl><div><dt>Siege</dt><dd>{s}</dd></div><div><dt>Unentschieden</dt><dd>{u}</dd></div><div><dt>Niederlagen</dt><dd>{n_}</dd></div></dl>{nxt}
-<div class="naechst"><small>Letztes Spiel, {le.zeit.day}. {MON[le.zeit.month-1]}</small><b>{le.a}:{le.b} {"gegen" if le.heim else "bei"} {nm(le.gegner)}</b></div>
+<div class="naechst"><small>Letztes Spiel, {le.zeit.day}. {MON[le.zeit.month-1]}</small><b>{le.at}:{le.bt} {"gegen" if le.heim else "bei"} {nm(le.gegner)}</b></div>
 <a class="mehr" href="spiele.html#m{m}">Alle Spiele und Tabelle{I["pfeil"]}</a></div></article>'''
 seite('mannschaften.html', 'Mannschaften', 'Die drei Mannschaften des SKC Nordrach: Landesliga Männer, Bezirksklasse B und Bezirksklasse 4er.',
  titel('Mannschaften', 'Drei Mannschaften spielen in dieser Saison für Nordrach. In Mannschaft 2 und 3 kegeln Frauen und Männer gemeinsam.') + f'''

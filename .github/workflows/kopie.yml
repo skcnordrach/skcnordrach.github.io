@@ -1,0 +1,29 @@
+# Holt einmal je Stunde den Stand aus der Vereins-App und baut die Seiten neu.
+# Gespeichert wird nur, wenn sich etwas geändert hat. Besucher fragen die Datenbank nie selbst ab.
+name: Stand aus der App holen
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kopie
+  cancel-in-progress: false
+jobs:
+  kopie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stand holen und Seiten bauen
+        working-directory: werkzeug
+        run: |
+          python3 hole.py
+          python3 bau.py ..
+      - name: Speichern, wenn sich etwas geändert hat
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "Keine Änderung."; exit 0; fi
+          git -c user.name="Homepage-Kopie" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Stand aus der App übernommen"
+          git push
