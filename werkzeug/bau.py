@@ -115,7 +115,7 @@ def seite(datei, titel, beschr, inhalt, fest=True):
 <title>{t}</title>
 {(SUCHE if VORSCHAU else '') + VORAB if akt == 'index' else ''}{'' if VORSCHAU else OG.format(t=e(t), b=e(beschr), u=BASIS + ('' if akt == 'index' else datei))}
 <meta name="description" content="{e(beschr)}">
-<link rel="icon" href="logo.png"><link rel="preload" href="anton.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site.css"></head>
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="bild/page-touch-180.png"><link rel="manifest" href="seite.webmanifest"><link rel="preload" href="anton.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site.css"></head>
 <body class="s-{akt}">{kopf(akt, fest)}<main id="inhalt">{inhalt}</main>{FUSS}<script src="site.js" defer></script></body></html>''')
 def titel(h, p, bild=False):
     return f'<section class="titel{" bild" if bild else ""}"><div class="w"><h1>{h}</h1><p>{p}</p></div></section>'
