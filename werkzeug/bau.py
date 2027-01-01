@@ -9,9 +9,12 @@ VORSCHAU = len(sys.argv) < 2
 AUS = 'aus/' if VORSCHAU else sys.argv[1].rstrip('/') + '/'
 BASIS = 'https://skcnordrach.github.io/'
 # Solange Impressum und Freigabe des Vorstands fehlen, sollen Suchmaschinen die Seite nicht aufnehmen.
-SUCHMASCHINEN = False
+SUCHMASCHINEN = True   # seit 01.01.2027, der Vorstand hat der Veröffentlichung zugestimmt
 MAIL = 'skcnordrach@gmail.com'
 YT = 'https://www.youtube.com/@SKCNordrach'
+# Beide Adressen sind auf dem YouTube-Kanal des Vereins verlinkt
+INSTA = 'https://www.instagram.com/skc_nordrach/'
+FB = 'https://www.facebook.com/share/7BpNu4Xx62AgQT7K/'
 APP = 'https://skc-nordrach.github.io/'
 KARTE = 'https://www.google.com/maps/search/?api=1&query=Im+Dorf+29%2C+77787+Nordrach'
 MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
@@ -99,7 +102,7 @@ def kopf(akt, fest):
 <nav class="klapp" id="klapp" aria-label="Menü"><a href="index.html"{" class=aktiv" if akt == 'index' else ""}>Start</a>{links}{app}</nav>'''
 FUSS = f'''<footer class="fuss"><div class="w"><div><div class="oben"><img src="logo.png" alt="" width="52" height="52" loading="lazy"><b>SKC Nordrach</b></div><p style="margin-top:14px">Sport-Kegel-Club Nordrach e. V.<br>Hans-Jakob Kegelstüble<br>Im Dorf 29, 77787 Nordrach</p></div>
 <ul><li><a href="aktuelles.html">Aktuelles</a></li><li><a href="spiele.html">Spiele und Tabellen</a></li><li><a href="mannschaften.html">Mannschaften</a></li><li><a href="training.html">Training</a></li><li><a href="kontakt.html">Kontakt und Anfahrt</a></li></ul>
-<ul><li><a href="{YT}" target="_blank" rel="noopener">YouTube</a></li><li><a class="mail" href="mailto:{MAIL}">{MAIL}</a></li><li><a href="{APP}" target="_blank" rel="noopener">App für Mitglieder</a></li></ul>
+<ul><li><a href="{YT}" target="_blank" rel="noopener">YouTube</a></li><li><a href="{INSTA}" target="_blank" rel="noopener">Instagram</a></li><li><a href="{FB}" target="_blank" rel="noopener">Facebook</a></li><li><a class="mail" href="mailto:{MAIL}">{MAIL}</a></li><li><a href="{APP}" target="_blank" rel="noopener">App für Mitglieder</a></li></ul>
 <div class="recht"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div></div></footer>'''
 SUCHE = '<meta name="claude:search" content="Vorschau der Homepage des Sport-Kegel-Club Nordrach. Startseite mit Foto der Kegelbahn, nächsten Heimspielen und Einladung zum Training, dazu Unterseiten für Nachrichten, Spiele und Tabellen, Mannschaften, Training und Kontakt. Dunkelblau mit großen Überschriften, Vereinswebsite, Sportverein.">'
 VORAB = '<link rel="preload" as="image" href="bild/hero_hoch.webp" media="(max-width:899px)" fetchpriority="high"><link rel="preload" as="image" href="bild/hero_quer.webp" media="(min-width:900px)" fetchpriority="high">'
@@ -228,6 +231,7 @@ seite('kontakt.html', 'Kontakt und Anfahrt', 'Kontakt zum SKC Nordrach und Anfah
 <div class="kachel"><h2>{"Lieber per E-Mail?" if VERB else "Schreib uns"}</h2><p>Wir antworten so bald wie möglich.</p><p class="gr">{MAIL}</p><a class="kn" href="mailto:{MAIL}">{I["brief"]}E-Mail schreiben</a></div>
 <div class="kachel"><h2>So findest du uns</h2><p>Training und Heimspiele sind im Hans-Jakob Kegelstüble.</p><p class="gr">Im Dorf 29<br>77787 Nordrach</p><a class="kn" href="{KARTE}" target="_blank" rel="noopener">{I["ort"]}In Google Maps öffnen</a></div>
 <div class="kachel dunkel"><h2>Heimspiele live</h2><p>Wir übertragen unsere Heimspiele auf YouTube.</p><a class="kn weiss" href="{YT}" target="_blank" rel="noopener">{I["play"]}Zum Kanal auf YouTube</a></div>
+<div class="kachel"><h2>Folge uns</h2><p>Ergebnisse und Bilder von den Spieltagen gibt es auch hier.</p><div class="knoepfe"><a class="kn" href="{INSTA}" target="_blank" rel="noopener">Instagram</a><a class="kn" href="{FB}" target="_blank" rel="noopener">Facebook</a></div></div>
 <div class="kachel"><h2>Für Mitglieder</h2><p>Termine, Aufstellung und Ergebnisse stehen in der Vereins-App.</p><a class="kn" href="{APP}" target="_blank" rel="noopener">Mitglieder-App öffnen</a></div>
 </div></div></section>''')
 
@@ -245,6 +249,7 @@ seite('datenschutz.html', 'Datenschutz', 'Datenschutzerklärung der Homepage des
 <h2>Verantwortlich</h2><p>Sport-Kegel-Club Nordrach e. V., vertreten durch den 1. Vorstand Benjamin Lehmann, Im Dorf 29, 77787 Nordrach, E-Mail <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 <h2>Kurz gesagt</h2><ul><li>Diese Seite setzt keine Cookies und zählt keine Besucher.</li><li>Schriften, Bilder und Logos liegen auf derselben Adresse wie die Seite. Es wird nichts von anderen Anbietern nachgeladen.</li><li>Es gibt keine Anmeldung. Das Kontaktformular speichert nur, was du selbst einträgst.</li></ul>
 <h2>Abruf der Seite</h2><p>Die Seite liegt bei GitHub Pages, einem Dienst der GitHub, Inc. (USA). Beim Abruf verarbeitet GitHub technisch nötige Daten wie die IP-Adresse, den Zeitpunkt und die abgerufene Datei, um die Seite auszuliefern und den Dienst zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und zuverlässigen Bereitstellung (Art. 6 Abs. 1 Buchstabe f DSGVO). Wir selbst haben keinen Zugriff auf diese Protokolle.</p>
+<h2>Links zu anderen Seiten</h2><p>Zu YouTube, Instagram, Facebook und Google Maps führen nur Links. Es wird nichts von dort eingebunden. Erst wenn du einen Link antippst, erhält der jeweilige Anbieter Daten von dir.</p>
 <h2>Kontaktformular</h2><p>Wenn du das Kontaktformular abschickst, speichern wir deinen Namen, deine E-Mail-Adresse und deine Nachricht, um dir zu antworten (Art. 6 Abs. 1 Buchstabe b und f DSGVO). Deine IP-Adresse speichern wir dabei nicht. Lesen können die Anfrage nur die Amtsträger des Vereins. Wir löschen sie, sobald sie erledigt ist, spätestens nach sechs Monaten.</p><p>Die Angaben liegen in der Datenbank der Vereins-App bei Supabase, Inc. auf Servern in der Europäischen Union (Stockholm). Beim Absenden verarbeitet Supabase technisch nötige Verbindungsdaten wie die IP-Adresse.</p>
 <h2>E-Mail</h2><p>Wenn du uns eine E-Mail schreibst, verwenden wir deine Angaben nur, um deine Anfrage zu beantworten.</p>
 <h2>Links zu anderen Seiten</h2><p>Links zu YouTube, Google Maps und zur Mitglieder-App öffnen die jeweilige Seite erst, wenn du darauf tippst. Ab dann gelten die Regeln des jeweiligen Anbieters.</p>
@@ -253,3 +258,10 @@ seite('datenschutz.html', 'Datenschutz', 'Datenschutzerklärung der Homepage des
 </div></section>''')
 seite('404.html', 'Seite nicht gefunden', 'Diese Seite gibt es nicht.', titel('Nicht gefunden', 'Diese Seite gibt es nicht oder nicht mehr.') + '<section class="abschnitt"><div class="w"><a class="kn" href="/">Zur Startseite</a></div></section>')
 print('gebaut:', sorted(f for f in os.listdir(AUS) if f.endswith('.html')))
+# Für Suchmaschinen: Liste der Seiten und Erlaubnis; die Fehlerseite bleibt draußen
+if not VORSCHAU and SUCHMASCHINEN:
+    p404 = os.path.join(AUS, '404.html'); t = open(p404, encoding='utf-8').read()
+    if 'name="robots"' not in t: open(p404, 'w', encoding='utf-8').write(t.replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"', 1))
+    seiten = ['', 'aktuelles.html', 'spiele.html', 'mannschaften.html', 'training.html', 'kontakt.html', 'impressum.html', 'datenschutz.html']
+    open(os.path.join(AUS, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{BASIS}{s}</loc></url>\n' for s in seiten) + '</urlset>\n')
+    open(os.path.join(AUS, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nSitemap: {BASIS}sitemap.xml\n')

@@ -163,3 +163,5 @@ a.karte{display:block;text-decoration:none}
 .formular .adr a{color:var(--blau)}
 .kachel.danke{box-shadow:inset 0 6px var(--blau),0 6px 18px #0a1f4414}
 @media(min-width:900px){.formular,.kachel.danke{grid-row:span 2}}
+
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px}
