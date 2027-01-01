@@ -234,9 +234,7 @@ seite('kontakt.html', 'Kontakt und Anfahrt', 'Kontakt zum SKC Nordrach und Anfah
 # ---------- Impressum und Datenschutz (Entwürfe) ----------
 seite('impressum.html', 'Impressum', 'Impressum des Sport-Kegel-Club Nordrach e. V.', titel('Impressum', 'Angaben nach § 5 Digitale-Dienste-Gesetz.') + f'''
 <section class="abschnitt"><div class="w prosa">
-<div class="fehlt"><b>Entwurf, noch nicht vollständig</b>Die markierten Angaben trägt der Vorstand ein, bevor die Seite öffentlich wird.</div>
 <h2>Anbieter</h2><p>Sport-Kegel-Club Nordrach e. V.<br>Im Dorf 29<br>77787 Nordrach</p>
-<div class="fehlt"><b>Fehlt noch</b>Postanschrift des Vereins, falls sie von der Bahn abweicht.</div>
 <h2>Vertreten durch</h2><p>1. Vorstand: Benjamin Lehmann</p>
 <h2>Kontakt</h2><p>E-Mail: <a href="mailto:{MAIL}">{MAIL}</a></p><p>Kontaktformular: <a href="kontakt.html">Nachricht an den Vorstand schreiben</a></p>
 <h2>Vereinsregister</h2><p>Amtsgericht Freiburg, VR 480189</p>
@@ -244,7 +242,6 @@ seite('impressum.html', 'Impressum', 'Impressum des Sport-Kegel-Club Nordrach e.
 </div></section>''')
 seite('datenschutz.html', 'Datenschutz', 'Datenschutzerklärung der Homepage des Sport-Kegel-Club Nordrach e. V.', titel('Datenschutz', 'Welche Daten beim Besuch dieser Seite anfallen.') + f'''
 <section class="abschnitt"><div class="w prosa">
-<div class="fehlt"><b>Entwurf</b>Dieser Text beschreibt, wie die Seite technisch gebaut ist. Vor dem Start prüft ihn der Vorstand.</div>
 <h2>Verantwortlich</h2><p>Sport-Kegel-Club Nordrach e. V., vertreten durch den 1. Vorstand Benjamin Lehmann, Im Dorf 29, 77787 Nordrach, E-Mail <a href="mailto:{MAIL}">{MAIL}</a>.</p>
 <h2>Kurz gesagt</h2><ul><li>Diese Seite setzt keine Cookies und zählt keine Besucher.</li><li>Schriften, Bilder und Logos liegen auf derselben Adresse wie die Seite. Es wird nichts von anderen Anbietern nachgeladen.</li><li>Es gibt keine Anmeldung. Das Kontaktformular speichert nur, was du selbst einträgst.</li></ul>
 <h2>Abruf der Seite</h2><p>Die Seite liegt bei GitHub Pages, einem Dienst der GitHub, Inc. (USA). Beim Abruf verarbeitet GitHub technisch nötige Daten wie die IP-Adresse, den Zeitpunkt und die abgerufene Datei, um die Seite auszuliefern und den Dienst zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und zuverlässigen Bereitstellung (Art. 6 Abs. 1 Buchstabe f DSGVO). Wir selbst haben keinen Zugriff auf diese Protokolle.</p>
