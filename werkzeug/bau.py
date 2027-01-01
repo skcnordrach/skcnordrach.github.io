@@ -156,7 +156,7 @@ def tabelle(m, breit=False):
 <div class="fussz">Stand {TABELLE_STAND}</div></article>'''
 def dat(d):
     x = datetime.date.fromisoformat(d); return f'{x.day}. {MON[x.month-1]} {x.year}'
-SCHRITTE = '''<ol><li><div><h3>Komm einfach vorbei</h3><p>Dienstags ab 17 Uhr ist jemand da. Anmelden musst du dich nicht.</p></div></li><li><div><h3>Ins Kegelstüble</h3><p>Du findest uns Im Dorf 29, mitten in Nordrach.</p></div></li><li><div><h3>Wirf mit</h3><p>Jemand aus dem Verein zeigt dir Anlauf und Wurf.</p></div></li></ol>'''
+SCHRITTE = '''<ol><li><div><h3>Komm einfach vorbei</h3><p>Dienstags ab 17 Uhr ist jemand da. Anmelden musst du dich nicht. Bring saubere Sportschuhe mit, mehr brauchst du nicht.</p></div></li><li><div><h3>Ins Kegelstüble</h3><p>Du findest uns Im Dorf 29, mitten in Nordrach.</p></div></li><li><div><h3>Wirf mit</h3><p>Jemand aus dem Verein zeigt dir Anlauf und Wurf.</p></div></li></ol>'''
 MAILKNOPF = f'<a class="kn" href="mailto:{MAIL}?subject=Probetraining">{I["brief"]}E-Mail schreiben</a><p class="adr">{MAIL}</p>'
 
 # ---------- Start ----------
