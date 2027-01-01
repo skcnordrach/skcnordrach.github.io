@@ -12,9 +12,9 @@ BASIS = 'https://skcnordrach.github.io/'
 SUCHMASCHINEN = True   # seit 01.01.2027, der Vorstand hat der Veröffentlichung zugestimmt
 MAIL = 'skcnordrach@gmail.com'
 YT = 'https://www.youtube.com/@SKCNordrach'
-# Beide Adressen sind auf dem YouTube-Kanal des Vereins verlinkt
+# Instagram ist auf dem YouTube-Kanal des Vereins verlinkt, die Facebook-Adresse kam am 01.01.2027 vom Verein
 INSTA = 'https://www.instagram.com/skc_nordrach/'
-FB = 'https://www.facebook.com/share/7BpNu4Xx62AgQT7K/'
+FB = 'https://www.facebook.com/share/1AY3TccDSZ/'
 APP = 'https://skc-nordrach.github.io/'
 KARTE = 'https://www.google.com/maps/search/?api=1&query=Im+Dorf+29%2C+77787+Nordrach'
 MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
