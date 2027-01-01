@@ -1,5 +1,13 @@
 {
- "news": [],
+ "news": [
+  {
+   "datum": "2027-01-01",
+   "foto": null,
+   "id": 7,
+   "text": "Neue Homepage online ",
+   "titel": "Test"
+  }
+ ],
  "spiele": [
   {
    "anpfiff": "2026-09-19 16:00",
