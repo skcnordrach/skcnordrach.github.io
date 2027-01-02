@@ -1,9 +1,10 @@
-# Holt einmal je Stunde den Stand aus der Vereins-App und baut die Seiten neu.
+# Holt den Stand aus der Vereins-App und baut die Seiten neu. GitHub lässt geplante Läufe oft aus,
+# deshalb viermal je Stunde versuchen, damit verlässlich mindestens einer je Stunde läuft.
 # Gespeichert wird nur, wenn sich etwas geändert hat. Besucher fragen die Datenbank nie selbst ab.
 name: Stand aus der App holen
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
