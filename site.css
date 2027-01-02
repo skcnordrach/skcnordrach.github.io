@@ -307,5 +307,5 @@ a.karte{display:block;text-decoration:none}
 .kshinweis{background:#fff4ec;border-left:5px solid var(--orange);border-radius:10px;padding:12px 14px;color:var(--navy)!important;font-weight:600}
 .ksbilder{display:grid;gap:14px;margin-top:16px}.ksbilder img{width:100%;border-radius:14px;box-shadow:0 6px 18px #0a1f4414;display:block}
 .ksbilder.fotos{grid-template-columns:1fr 1fr}.ksbilder.fotos img{aspect-ratio:4/3;object-fit:cover}
-.leise{color:var(--grau);font-size:15px;margin-top:10px}
+.leise{color:var(--grau);font-size:15px;margin:10px 0 14px}
 @media(min-width:900px){.ksbilder.karte-2{grid-template-columns:1fr 1fr}.ksbilder.karte-1{max-width:720px}.ksbilder.fotos{grid-template-columns:repeat(3,1fr)}.kszeiten{max-width:520px}}
