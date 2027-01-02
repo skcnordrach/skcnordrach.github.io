@@ -2,7 +2,7 @@
 (function () {
   // Nur in der Vorschau werden Seiten ohne Neuladen gewechselt. Die echte Seite nutzt normale Links.
   var VORSCHAU = document.documentElement.hasAttribute('data-vorschau');
-  var SEITEN = ['index', 'aktuelles', 'spiele', 'mannschaften', 'training', 'kontakt', 'impressum', 'datenschutz'];
+  var SEITEN = ['index', 'aktuelles', 'spiele', 'mannschaften', 'training', 'kegelstueble', 'kontakt', 'impressum', 'datenschutz'];
   function zu() {
     document.body.classList.remove('offen');
     var k = document.querySelector('.menue'); if (k) k.setAttribute('aria-expanded', 'false');
@@ -60,29 +60,61 @@
     e.preventDefault(); zu();
     lade(m[1], m[2], true).catch(function () { location.href = h; });
   });
-  // Kontaktformular: schickt die Nachricht an die Vereins-App. Klappt das nicht, bleibt die E-Mail-Adresse daneben.
-  document.addEventListener('submit', function (e) {
-    var f = e.target.closest('#kontaktform'); if (!f) return;
-    e.preventDefault();
-    var m = document.getElementById('k-meldung'), k = f.querySelector('button[type=submit]');
-    function sag(t) { m.textContent = t; m.hidden = false; }
-    var d = { name: f.name.value.trim(), email: f.email.value.trim(), nachricht: f.nachricht.value.trim(), web: f.web.value };
-    if (d.name.length < 2) { sag('Bitte gib deinen Namen an.'); f.name.focus(); return; }
-    if (!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(d.email)) { sag('Die E-Mail-Adresse stimmt nicht.'); f.email.focus(); return; }
-    if (d.nachricht.length < 10) { sag('Bitte schreib ein paar Worte mehr.'); f.nachricht.focus(); return; }
-    m.hidden = true; k.disabled = true;
+  // Formulare „Schreib uns“ und „Bahn mieten“: schicken die Angaben an die Vereins-App. Klappt das nicht, bleiben E-Mail und Telefon.
+  function sende(f, rpc, d, meldung, danke, ersatz) {
+    var k = f.querySelector('button[type=submit]'); meldung.hidden = true; k.disabled = true;
     fetch(f.dataset.app).then(function (r) { return r.text(); }).then(function (c) {
       var u = /SUPABASE_URL = '(https:\/\/[a-z0-9]+\.supabase\.co)'/.exec(c), s = /SUPABASE_ANON_KEY = '([\w.-]+)'/.exec(c);
       if (!u || !s) throw new Error('');
-      return fetch(u[1] + '/rest/v1/rpc/kontakt_senden', { method: 'POST',
+      return fetch(u[1] + '/rest/v1/rpc/' + rpc, { method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: s[1], Authorization: 'Bearer ' + s[1] }, body: JSON.stringify(d) }); })
-      .then(function (r) { return r.ok ? null : r.json().then(function (x) { throw new Error(r.status === 400 && x && x.message ? x.message : ''); }, function () { throw new Error(''); }); })
-      .then(function () { f.reset(); f.hidden = true; var ok = document.getElementById('kontaktdanke'); ok.hidden = false; ok.focus(); })
-      .catch(function (x) { k.disabled = false; sag(x && x.message && !/fetch|network|load/i.test(x.message) ? x.message : 'Das Senden hat gerade nicht geklappt. Bitte versuch es noch einmal oder schreib uns eine E-Mail.'); });
+      .then(function (r) { return r.ok ? null : r.json().then(function (x) { throw new Error(r.status === 400 && x && x.code === 'P0001' && x.message ? x.message : ''); }, function () { throw new Error(''); }); })
+      .then(function () { f.reset(); f.hidden = true; danke.hidden = false; danke.focus(); danke.scrollIntoView({ block: 'center' }); })
+      .catch(function (x) { k.disabled = false; meldung.textContent = x && x.message && !/fetch|network|load/i.test(x.message) ? x.message : 'Das Senden hat gerade nicht geklappt. Bitte versuch es noch einmal oder ' + ersatz; meldung.hidden = false; });
+  }
+  var MAIL = /^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/;
+  function el(id) { return document.getElementById(id); }
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest('#kontaktform, #bahnform'); if (!f) return;
+    e.preventDefault();
+    var bahn = f.id === 'bahnform', m = el(bahn ? 'b-meldung' : 'k-meldung'), w = function (n) { return f.elements[n].value.trim(); };
+    function sag(t, n) { m.textContent = t; m.hidden = false; f.elements[n].focus(); }
+    if (!bahn) {
+      if (w('name').length < 2) return sag('Bitte gib deinen Namen an.', 'name');
+      if (!MAIL.test(w('email'))) return sag('Die E-Mail-Adresse stimmt nicht.', 'email');
+      if (w('nachricht').length < 10) return sag('Bitte schreib ein paar Worte mehr.', 'nachricht');
+      return sende(f, 'kontakt_senden', { name: w('name'), email: w('email'), nachricht: w('nachricht'), web: w('web') }, m, el('kontaktdanke'), 'schreib uns eine E-Mail.');
+    }
+    if (!w('datum') || w('datum') < heute()) return sag('Bitte wähle einen Tag, der noch kommt.', 'datum');
+    if (!w('von')) return sag('Bitte gib an, ab wann ihr kommen wollt.', 'von');
+    if (!w('bis')) return sag('Bitte gib an, bis wann ihr bleiben wollt.', 'bis');
+    if (w('bis') <= w('von')) return sag('Das Ende muss nach dem Beginn liegen.', 'bis');
+    var p = Number(w('personen'));
+    if (!(p >= 1 && p <= 200 && p % 1 === 0)) return sag('Bitte gib an, wie viele Personen ihr seid.', 'personen');
+    if (!w('bahnen')) return sag('Bitte wähle, wie viele Bahnen ihr braucht.', 'bahnen');
+    if (!w('anlass')) return sag('Bitte gib einen kurzen Anlass an.', 'anlass');
+    if (w('name').length < 2) return sag('Bitte gib deinen Namen an.', 'name');
+    var k = w('kontakt'), z = k.replace(/\D/g, '').length;
+    if (!MAIL.test(k) && !(/^[+0-9 ()\/.-]+$/.test(k) && z >= 5 && z <= 16)) return sag('Die Telefonnummer oder E-Mail-Adresse stimmt nicht.', 'kontakt');
+    sende(f, 'bahn_anfrage_senden', { p_datum: w('datum'), p_von: w('von'), p_bis: w('bis'), p_personen: p, p_bahnen: Number(w('bahnen')), p_anlass: w('anlass'),
+      p_name: w('name'), p_kontakt: k, p_nachricht: w('nachricht'), p_web: w('web') }, m, el('bahndanke'), 'ruf im Kegelstüble an.');
   });
+  // Heute in Nordrach, unabhängig von der Zeitzone des Geräts: „2027-01-09“
+  function heute() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') zu(); });
+  // „Heute live“: An Tagen mit Heimspiel steht oben auf der Startseite ein Band mit Link zum Stream, bis das letzte Spiel vorbei ist
+  function heuteLive() {
+    var b = el('heute'); if (!b) return;
+    var s = JSON.parse(b.dataset.spiele).filter(function (x) { return x[0] === heute(); });
+    var l = s.length && s[s.length - 1][1].split(':'), jetzt = new Date().toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }).split(':');
+    b.hidden = !s.length || jetzt[0] * 60 + +jetzt[1] > l[0] * 60 + +l[1] + 195;
+    if (b.hidden) return;
+    b.querySelector('b').textContent = 'Heute live: ' + (s.length === 1 ? 'Heimspiel' : ['zwei', 'drei'][s.length - 2] + ' Heimspiele');
+    b.querySelector('small').textContent = s.length === 1 ? s[0][1] + ' Uhr, ' + s[0][2] : s.map(function (x) { return x[1]; }).join(', ').replace(/, ([^,]*)$/, ' und $1') + ' Uhr';
+  }
   function start() {
-    kuerze();
+    kuerze(); heuteLive();
+    if (el('b-tag')) el('b-tag').min = heute();
     var h = location.hash.slice(1), hier = (document.body.className.match(/s-([a-z]+)/) || [])[1];
     if (VORSCHAU && SEITEN.indexOf(h) >= 0 && h !== hier) lade(h, null, false).catch(function () {});
     else anker(h && SEITEN.indexOf(h) < 0 ? h : null);

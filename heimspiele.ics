@@ -1,0 +1,164 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//SKC Nordrach//Homepage//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Heimspiele SKC Nordrach
+BEGIN:VTIMEZONE
+TZID:Europe/Berlin
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:2026-m1-tag10@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270109T130000
+DTEND;TZID=Europe/Berlin:20270109T161500
+SUMMARY:SKC Nordrach\, Mannschaft 1 gegen SG ESV Freiburg/Buggingen
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 1\, Landesliga Männer. Live auf YouTube: https://w
+ ww.youtube.com/@SKCNordrach/live
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-m2-tag10@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270109T161500
+DTEND;TZID=Europe/Berlin:20270109T193000
+SUMMARY:SKC Nordrach\, Mannschaft 2 gegen KSC Wehr-Öflingen
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 2\, Bezirksklasse B. Live auf YouTube: https://www.
+ youtube.com/@SKCNordrach/live
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-m3-tag11@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270116T160000
+DTEND;TZID=Europe/Berlin:20270116T191500
+SUMMARY:SKC Nordrach\, Mannschaft 3 gegen SKC 87 Freudenstadt
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 3\, Bezirksklasse 4er. Live auf YouTube: https://ww
+ w.youtube.com/@SKCNordrach/live
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-m1-tag13@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270227T130000
+DTEND;TZID=Europe/Berlin:20270227T161500
+SUMMARY:SKC Nordrach\, Mannschaft 1 gegen KSC Önsbach 2
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 1\, Landesliga Männer. Live auf YouTube: https://w
+ ww.youtube.com/@SKCNordrach/live
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-m2-tag13@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270227T161500
+DTEND;TZID=Europe/Berlin:20270227T193000
+SUMMARY:SKC Nordrach\, Mannschaft 2 gegen SKC Unterharmersbach
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 2\, Bezirksklasse B. Live auf YouTube: https://www.
+ youtube.com/@SKCNordrach/live
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-m3-tag13@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270228T110000
+DTEND;TZID=Europe/Berlin:20270228T141500
+SUMMARY:SKC Nordrach\, Mannschaft 3 gegen KC Fortuna Neuenburg
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 3\, Bezirksklasse 4er. Live auf YouTube: https://ww
+ w.youtube.com/@SKCNordrach/live
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-m3-tag14@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270306T160000
+DTEND;TZID=Europe/Berlin:20270306T191500
+SUMMARY:SKC Nordrach\, Mannschaft 3 gegen SKC 87 Lahr
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 3\, Bezirksklasse 4er. Live auf YouTube: https://ww
+ w.youtube.com/@SKCNordrach/live
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-m1-tag15@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270313T130000
+DTEND;TZID=Europe/Berlin:20270313T161500
+SUMMARY:SKC Nordrach\, Mannschaft 1 gegen SG Wolftal 3
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 1\, Landesliga Männer. Live auf YouTube: https://w
+ ww.youtube.com/@SKCNordrach/live
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-m2-tag15@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270313T161500
+DTEND;TZID=Europe/Berlin:20270313T193000
+SUMMARY:SKC Nordrach\, Mannschaft 2 gegen SG Wolftal 2
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 2\, Bezirksklasse B. Live auf YouTube: https://www.
+ youtube.com/@SKCNordrach/live
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-m3-tag16@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270320T160000
+DTEND;TZID=Europe/Berlin:20270320T191500
+SUMMARY:SKC Nordrach\, Mannschaft 3 gegen SG Lahr
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 3\, Bezirksklasse 4er. Live auf YouTube: https://ww
+ w.youtube.com/@SKCNordrach/live
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-m1-tag17@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270410T130000
+DTEND;TZID=Europe/Berlin:20270410T161500
+SUMMARY:SKC Nordrach\, Mannschaft 1 gegen SG Lahr
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 1\, Landesliga Männer. Live auf YouTube: https://w
+ ww.youtube.com/@SKCNordrach/live
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-m2-tag17@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270410T161500
+DTEND;TZID=Europe/Berlin:20270410T193000
+SUMMARY:SKC Nordrach\, Mannschaft 2 gegen SKC Scherzheim/Helmlingen
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 2\, Bezirksklasse B. Live auf YouTube: https://www.
+ youtube.com/@SKCNordrach/live
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-m3-tag17@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270411T110000
+DTEND;TZID=Europe/Berlin:20270411T141500
+SUMMARY:SKC Nordrach\, Mannschaft 3 gegen KSC Wehr-Öflingen 2
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 3\, Bezirksklasse 4er. Live auf YouTube: https://ww
+ w.youtube.com/@SKCNordrach/live
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-m3-tag18@skcnordrach.github.io
+DTSTAMP:20260701T000000Z
+DTSTART;TZID=Europe/Berlin:20270417T160000
+DTEND;TZID=Europe/Berlin:20270417T191500
+SUMMARY:SKC Nordrach\, Mannschaft 3 gegen GSV Freiburg
+LOCATION:Kegelstüble\, Im Dorf 29\, 77787 Nordrach
+DESCRIPTION:Mannschaft 3\, Bezirksklasse 4er. Live auf YouTube: https://ww
+ w.youtube.com/@SKCNordrach/live
+END:VEVENT
+END:VCALENDAR
