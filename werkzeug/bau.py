@@ -24,7 +24,7 @@ HEUTE = datetime.date.fromisoformat(STAND)
 # (Öffnungszeiten laut Instagram-Profil des Kegelstüble, Telefon laut nordrach.de, Stand 2. Januar 2027).
 KS = dict(zeiten=[None, None, {'von': '17:30', 'bis': '23:00'}, {'von': '17:30', 'bis': '23:00'}, {'von': '17:30', 'bis': '23:30'}, {'von': '17:30', 'bis': '23:30'}, None],
           zusatz='Sonntage und Feiertage nach Absprache.', hinweis='', telefon='07838 511',
-          bahn='Geburtstag, Firmenabend oder Stammtisch: Die Bahnen kannst du für deine Gruppe mieten. Kugeln sind da, saubere Sportschuhe bringst du mit. Am besten vorher anrufen.',
+          bahn='Geburtstag, Firmenabend oder Stammtisch: Die Bahnen kannst du für deine Gruppe mieten. Kugeln sind da, saubere Sportschuhe bringst du mit.',
           essen='Getränke und etwas zu essen gibt es direkt an der Bahn.', karte=[], fotos=[], karte_pdf=None)
 KS_INSTA = 'https://www.instagram.com/kegelstueblenordrach'
 KS_FB = 'https://www.facebook.com/KegelstuebleNordrach'
@@ -125,7 +125,7 @@ def seite(datei, titel, beschr, inhalt, fest=True):
 {(SUCHE if VORSCHAU else '') + VORAB if akt == 'index' else ''}{'' if VORSCHAU else OG.format(t=e(t), b=e(beschr), u=BASIS + ('' if akt == 'index' else datei))}
 <meta name="description" content="{e(beschr)}">
 <link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="bild/page2-touch-180.png"><link rel="manifest" href="seite.webmanifest"><link rel="preload" href="anton.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site.css"></head>
-<body class="s-{akt}">{kopf(akt, fest)}<main id="inhalt">{inhalt}</main>{FUSS}<script src="site.js" defer></script></body></html>''')
+<body class="s-{akt}">{BAND if akt == 'index' else ''}{kopf(akt, fest)}<main id="inhalt">{inhalt}</main>{FUSS}<script src="site.js" defer></script></body></html>''')
 def titel(h, p, bild=False):
     return f'<section class="titel{" bild" if bild else ""}"><div class="w"><h1>{h}</h1><p>{p}</p></div></section>'
 
@@ -168,6 +168,30 @@ def dat(d):
 SCHRITTE = '''<ol><li><div><h3>Komm einfach vorbei</h3><p>Dienstags ab 17 Uhr ist jemand da. Anmelden musst du dich nicht. Bring saubere Sportschuhe mit, mehr brauchst du nicht.</p></div></li><li><div><h3>Ins Kegelstüble</h3><p>Du findest uns Im Dorf 29, mitten in Nordrach.</p></div></li><li><div><h3>Wirf mit</h3><p>Jemand aus dem Verein zeigt dir Anlauf und Wurf.</p></div></li></ol>'''
 MAILKNOPF = f'<a class="kn" href="mailto:{MAIL}?subject=Probetraining">{I["brief"]}E-Mail schreiben</a><p class="adr">{MAIL}</p>'
 
+# ---------- „Heute live“ und Kalender ----------
+# Ob heute ein Heimspiel ist, prüft site.js im Browser. So stimmt das Band auch, wenn die stündliche Kopie ausfällt.
+HEIM_ALLE = sorted([s for s in SP if s.heim and s.zeit.date() >= HEUTE - datetime.timedelta(days=1)], key=lambda s: s.zeit)
+BAND = f'''<a class="heuteband" id="heute" href="{YT}/live" target="_blank" rel="noopener" data-spiele="{e(json.dumps([[s.zeit.strftime("%Y-%m-%d"), s.uhr, f"Mannschaft {s.m} gegen {name(s.gegner)}"] for s in HEIM_ALLE], ensure_ascii=False))}" hidden><span><b></b><small></small></span><span class="k">{I["play"]}Zum Stream</span></a>''' if HEIM_ALLE else ''
+def kalender():
+    # Alle noch kommenden Heimspiele als Kalenderdatei. DTSTAMP ist fest, sonst wäre die Datei bei jedem Lauf geändert
+    t = lambda x: x.replace('\\', '\\\\').replace(',', '\\,').replace(';', '\\;')
+    z = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SKC Nordrach//Homepage//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Heimspiele SKC Nordrach',
+         'BEGIN:VTIMEZONE', 'TZID:Europe/Berlin', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
+         'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE']
+    for s in KOMMT:
+        if not s.heim: continue
+        saison = s.zeit.year if s.zeit.month >= 7 else s.zeit.year - 1
+        z += ['BEGIN:VEVENT', f'UID:{saison}-m{s.m}-tag{s.tag}@skcnordrach.github.io', f'DTSTAMP:{saison}0701T000000Z', f'DTSTART;TZID=Europe/Berlin:{s.zeit:%Y%m%dT%H%M%S}', f'DTEND;TZID=Europe/Berlin:{s.zeit + datetime.timedelta(minutes=195):%Y%m%dT%H%M%S}',
+              'SUMMARY:' + t(f'SKC Nordrach, Mannschaft {s.m} gegen {name(s.gegner)}'), 'LOCATION:' + t('Kegelstüble, Im Dorf 29, 77787 Nordrach'), 'DESCRIPTION:' + t(f'Mannschaft {s.m}, {LIGA[s.m][0]}. Live auf YouTube: {YT}/live'), 'END:VEVENT']
+    def falte(x):   # höchstens 75 Byte je Zeile
+        aus, akt = [], ''
+        for c in x:
+            if len((akt + c).encode()) > 74: aus.append(akt); akt = ' '
+            akt += c
+        return '\r\n'.join(aus + [akt])
+    return '\r\n'.join(falte(x) for x in z + ['END:VCALENDAR']) + '\r\n'
+open(AUS + 'heimspiele.ics', 'w', encoding='utf-8', newline='').write(kalender())
+
 # ---------- Start ----------
 heim = [s for s in KOMMT if s.heim][:2]
 mliste = ''.join(f'<li><a href="mannschaften.html#m{m}"><span><b>Mannschaft {m}</b><small>{LIGA[m][0]}{"" if m == 1 else ", gemischt"}</small></span>{I["pfeil"]}</a></li>' for m in (1, 2, 3))
@@ -201,6 +225,22 @@ KS_TEL = e(str(KS.get('telefon') or '').strip()); KS_TELNR = re.sub(r'[^0-9+]', 
 KS_ANRUF = f'<a class="kn" href="tel:{KS_TELNR}">Anrufen: {KS_TEL}</a>' if KS_TELNR else f'<a class="kn" href="{KS_INSTA}" target="_blank" rel="noopener">Über Instagram anfragen</a>'
 KS_KURZ = ', '.join(f'{ks_tage(a, b, True)} ab {ks_uhr(v)} Uhr' for a, b, v, _ in KS_Z)
 KS_START = f'<section class="abschnitt" style="padding-bottom:0"><div class="w"><div class="kachel foto"><img src="bild/d_kugeln.jpg" alt="" loading="lazy"><div><h2>Kegeln mit Freunden</h2><p>Im Kegelstüble kannst du die Bahnen auch für deine Gruppe mieten.{" Geöffnet " + KS_KURZ + "." if KS_KURZ else ""}</p><a class="mehr" href="kegelstueble.html">Zum Kegelstüble{I["pfeil"]}</a></div></div></div></section>'
+# Anfrage geht wie das Kontaktformular an die Vereins-App (Funktion bahn_anfrage_senden), dort sieht sie nur die Pächterin
+KS_RUF = f'<p class="ruf">Lieber telefonisch? <a href="tel:{KS_TELNR}">{KS_TEL}</a></p>' if KS_TELNR else ''
+KS_MIETEN = f'''<form class="kachel formular" id="bahnform" data-app="{APP}js/config.js" novalidate>
+<h2>Bahn mieten</h2><p>{ks_text(KS.get("bahn"))}</p><p>Schreib, wann ihr kommen wollt. Das Kegelstüble meldet sich bei dir. Fest gebucht ist erst nach der Zusage.</p>
+<label for="b-tag">Tag</label><input id="b-tag" name="datum" type="date" required>
+<div class="zwei"><div><label for="b-von">Von</label><input id="b-von" name="von" type="time" required></div><div><label for="b-bis">Bis</label><input id="b-bis" name="bis" type="time" required></div></div>
+<div class="zwei"><div><label for="b-pers">Personen</label><input id="b-pers" name="personen" type="number" inputmode="numeric" min="1" max="200" required></div><div><label for="b-bahnen">Bahnen</label><select id="b-bahnen" name="bahnen" required><option value="">Bitte wählen</option><option value="1">1 Bahn</option><option value="2">2 Bahnen</option><option value="3">3 Bahnen</option><option value="4">Alle 4 Bahnen</option></select></div></div>
+<label for="b-anlass">Anlass</label><input id="b-anlass" name="anlass" maxlength="60" placeholder="z. B. Geburtstag, Stammtisch" required>
+<label for="b-name">Dein Name</label><input id="b-name" name="name" autocomplete="name" maxlength="80" required>
+<label for="b-kontakt">Telefon oder E-Mail</label><input id="b-kontakt" name="kontakt" maxlength="120" required>
+<label for="b-text">Noch etwas? (freiwillig)</label><textarea id="b-text" name="nachricht" rows="3" maxlength="500"></textarea>
+<div class="falle" aria-hidden="true"><label for="b-web">Bitte leer lassen</label><input id="b-web" name="web" tabindex="-1" autocomplete="off"></div>
+<p class="meldung" id="b-meldung" role="alert" hidden></p>
+<button class="kn" type="submit">Anfrage senden</button>{KS_RUF}
+<p class="adr">Wir speichern deine Angaben, um die Anfrage zu beantworten. Mehr dazu unter <a href="datenschutz.html">Datenschutz</a>.</p></form>
+<div class="kachel danke" id="bahndanke" hidden tabindex="-1"><h2>Danke</h2><p>Deine Anfrage ist im Kegelstüble angekommen. Gebucht ist die Bahn erst, wenn du eine Zusage bekommst.</p></div>'''
 KS_KARTENLINK = f'<a class="mehr" href="#speisekarte">Speisekarte ansehen{I["pfeil"]}</a>'
 def ks_seite():
     zeilen = ''.join(f'<li><span>{ks_tage(a, b)}</span><b>{ks_uhr(v)} bis {ks_uhr(bis)} Uhr</b></li>' for a, b, v, bis in KS_Z)
@@ -216,7 +256,7 @@ def ks_seite():
       + (f'<p class="kshinweis">{hinweis}</p>' if hinweis else '')
       + f'<h2>Öffnungszeiten</h2>{f"<ul class=kszeiten>{zeilen}</ul>" if zeilen else "<p>Die Öffnungszeiten erfährst du am Telefon oder auf Instagram.</p>"}{f"<p>{zusatz}</p>" if zusatz else ""}{KS_ANRUF}</div></div></div></section>'
       + f'<section class="abschnitt"><div class="w"><div class="kacheln">'
-      + f'<div class="kachel foto"><img src="bild/d_kugeln.jpg" alt="" loading="lazy"><div><h2>Bahn mieten</h2><p>{ks_text(KS.get("bahn"))}</p>{KS_ANRUF}</div></div>'
+      + KS_MIETEN
       + f'<div class="kachel foto"><img src="bild/d_anlauf.jpg" alt="" loading="lazy"><div><h2>Essen und Trinken</h2><p>{ks_text(KS.get("essen"))}</p>{KS_KARTENLINK if karte else pdfknopf}</div></div>'
       + f'<div class="kachel"><h2>Neues aus dem Kegelstüble</h2><p>Aktionen und kurzfristige Änderungen stehen zuerst auf Instagram und Facebook.</p><div class="knoepfe"><a class="kn" href="{KS_INSTA}" target="_blank" rel="noopener">Instagram</a><a class="kn" href="{KS_FB}" target="_blank" rel="noopener">Facebook</a></div></div>'
       + f'<div class="kachel ort"><h2>So findest du uns</h2><p>Unten in der Hansjakob-Halle, mitten in Nordrach.</p><p class="gr">Im Dorf 29<br>77787 Nordrach</p><a class="kn" href="{KARTE}" target="_blank" rel="noopener">{I["ort"]}In Google Maps öffnen</a></div>'
@@ -227,7 +267,7 @@ def ks_seite():
 seite('kegelstueble.html', 'Kegelstüble', 'Das Kegelstüble in Nordrach: Gaststätte an den vier Kegelbahnen in der Hansjakob-Halle. Öffnungszeiten, Bahn mieten, Anfahrt.', ks_seite())
 seite('index.html', 'Start', 'Sport-Kegel-Club Nordrach: Training dienstags ab 17 Uhr, drei Mannschaften, Heimspiele im Hans-Jakob Kegelstüble und live auf YouTube.', f'''
 <section class="held"><div class="w"><h1>Dienstag ist Kegelabend</h1><p class="l">Training ab 17 Uhr auf unseren vier Bahnen. Schau zu oder wirf gleich selbst mit.</p><a class="kn weiss" href="training.html">So läuft dein erster Abend</a></div></section>
-<section class="spiele"><div class="w"><h2>Nächste Heimspiele</h2><div class="reihe">{''.join(karte(s) for s in heim)}</div></div></section>
+<section class="spiele"><div class="w"><h2>Nächste Heimspiele</h2><div class="reihe">{''.join(karte(s) for s in heim)}</div>{'<a class="kn kalkn" href="heimspiele.ics">Alle Heimspiele in den Kalender</a>' if heim else ''}</div></section>
 {STAND}
 {AKT}
 {KS_START}
@@ -305,10 +345,11 @@ seite('impressum.html', 'Impressum', 'Impressum des Sport-Kegel-Club Nordrach e.
 seite('datenschutz.html', 'Datenschutz', 'Datenschutzerklärung der Homepage des Sport-Kegel-Club Nordrach e. V.', titel('Datenschutz', 'Welche Daten beim Besuch dieser Seite anfallen.') + f'''
 <section class="abschnitt"><div class="w prosa">
 <h2>Verantwortlich</h2><p>Sport-Kegel-Club Nordrach e. V., vertreten durch den 1. Vorstand Benjamin Lehmann, Im Dorf 29, 77787 Nordrach, E-Mail <a href="mailto:{MAIL}">{MAIL}</a>.</p>
-<h2>Kurz gesagt</h2><ul><li>Diese Seite setzt keine Cookies und zählt keine Besucher.</li><li>Schriften, Bilder und Logos liegen auf derselben Adresse wie die Seite. Es wird nichts von anderen Anbietern nachgeladen.</li><li>Es gibt keine Anmeldung. Das Kontaktformular speichert nur, was du selbst einträgst.</li></ul>
+<h2>Kurz gesagt</h2><ul><li>Diese Seite setzt keine Cookies und zählt keine Besucher.</li><li>Schriften, Bilder und Logos liegen auf derselben Adresse wie die Seite. Es wird nichts von anderen Anbietern nachgeladen.</li><li>Es gibt keine Anmeldung. Die Formulare speichern nur, was du selbst einträgst.</li></ul>
 <h2>Abruf der Seite</h2><p>Die Seite liegt bei GitHub Pages, einem Dienst der GitHub, Inc. (USA). Beim Abruf verarbeitet GitHub technisch nötige Daten wie die IP-Adresse, den Zeitpunkt und die abgerufene Datei, um die Seite auszuliefern und den Dienst zu schützen. Rechtsgrundlage ist unser berechtigtes Interesse an einer sicheren und zuverlässigen Bereitstellung (Art. 6 Abs. 1 Buchstabe f DSGVO). Wir selbst haben keinen Zugriff auf diese Protokolle.</p>
 <h2>Links zu anderen Seiten</h2><p>Zu YouTube, Instagram, Facebook und Google Maps führen nur Links. Es wird nichts von dort eingebunden. Erst wenn du einen Link antippst, erhält der jeweilige Anbieter Daten von dir.</p>
 <h2>Kontaktformular</h2><p>Wenn du das Kontaktformular abschickst, speichern wir deinen Namen, deine E-Mail-Adresse und deine Nachricht, um dir zu antworten (Art. 6 Abs. 1 Buchstabe b und f DSGVO). Deine IP-Adresse speichern wir dabei nicht. Lesen können die Anfrage nur die Amtsträger des Vereins. Wir löschen sie, sobald sie erledigt ist, spätestens nach sechs Monaten.</p><p>Die Angaben liegen in der Datenbank der Vereins-App bei Supabase, Inc. auf Servern in der Europäischen Union (Stockholm). Beim Absenden verarbeitet Supabase technisch nötige Verbindungsdaten wie die IP-Adresse.</p>
+<h2>Bahn mieten</h2><p>Wenn du im Kegelstüble eine Bahn anfragst, speichern wir Tag, Uhrzeit, Personenzahl, Zahl der Bahnen, Anlass, deinen Namen, deine Telefonnummer oder E-Mail-Adresse und deine Nachricht, um die Anfrage zu beantworten (Art. 6 Abs. 1 Buchstabe b DSGVO). Deine IP-Adresse speichern wir dabei nicht. In der App sieht die Anfrage nur die Pächterin des Kegelstüble. Wird daraus eine Buchung, übernimmt sie die Angaben in ihre Bahnbelegung. Wir löschen alles spätestens 30 Tage nach dem Termin, die Uhrzeit und den Anlass der Buchung nach einem Jahr. Die Angaben liegen wie beim Kontaktformular bei Supabase.</p>
 <h2>E-Mail</h2><p>Wenn du uns eine E-Mail schreibst, verwenden wir deine Angaben nur, um deine Anfrage zu beantworten.</p>
 <h2>Links zu anderen Seiten</h2><p>Links zu YouTube, Google Maps und zur Mitglieder-App öffnen die jeweilige Seite erst, wenn du darauf tippst. Ab dann gelten die Regeln des jeweiligen Anbieters.</p>
 <h2>Fotos und Ergebnisse</h2><p>Wir zeigen Spieltermine, Mannschaftsergebnisse und Tabellen. Fotos von Personen veröffentlichen wir nur mit deren Einwilligung. Wer ein Foto entfernt haben möchte, schreibt an die Adresse oben.</p>
