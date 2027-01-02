@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Baut die Homepage aus daten.py nach aus/. Aufruf: python3 bau.py
-import re, json, datetime, html, os
+import re, json, datetime, html, os, glob, zoneinfo
 from daten import *
 import sys
 # python3 bau.py            baut die Vorschau nach aus/ (Seitenwechsel ohne Neuladen)
@@ -16,7 +16,8 @@ YT = 'https://www.youtube.com/@SKCNordrach'
 INSTA = 'https://www.instagram.com/skc_nordrach/'
 FB = 'https://www.facebook.com/share/1AY3TccDSZ/'
 APP = 'https://skc-nordrach.github.io/'
-KARTE = 'https://www.google.com/maps/search/?api=1&query=Im+Dorf+29%2C+77787+Nordrach'
+# Führt direkt zum Eintrag „Kegelstüble/Bundeskegelbahn“ in Google Maps, den es schon gibt
+KARTE = 'https://www.google.com/maps/search/?api=1&amp;query=Kegelst%C3%BCble+Im+Dorf+29%2C+77787+Nordrach&amp;query_place_id=ChIJPxHL3HTVkEcRaOwfaWCGBnE'
 MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
 HEUTE = datetime.date.fromisoformat(STAND)
 # Gibt es stand.json (von hole.py, stündlich aus der App), ersetzt sie die festen Daten aus daten.py.
@@ -116,7 +117,7 @@ FUSS = f'''<footer class="fuss"><div class="w"><div><div class="oben"><img src="
 SUCHE = '<meta name="claude:search" content="Vorschau der Homepage des Sport-Kegel-Club Nordrach. Startseite mit Foto der Kegelbahn, nächsten Heimspielen und Einladung zum Training, dazu Unterseiten für Nachrichten, Spiele und Tabellen, Mannschaften, Training und Kontakt. Dunkelblau mit großen Überschriften, Vereinswebsite, Sportverein.">'
 VORAB = '<link rel="preload" as="image" href="bild/hero_hoch.webp" media="(max-width:899px)" fetchpriority="high"><link rel="preload" as="image" href="bild/hero_quer.webp" media="(min-width:900px)" fetchpriority="high">'
 OG = ('' if SUCHMASCHINEN else '<meta name="robots" content="noindex">') + '<link rel="canonical" href="{u}"><meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:site_name" content="SKC Nordrach"><meta property="og:title" content="{t}"><meta property="og:description" content="{b}"><meta property="og:url" content="{u}"><meta property="og:image" content="' + BASIS + 'bild/teilen.jpg">'
-def seite(datei, titel, beschr, inhalt, fest=True):
+def seite(datei, titel, beschr, inhalt, fest=True, daten=None):
     akt = datei.split('.')[0]
     t = 'SKC Nordrach, Sportkegeln in Nordrach' if akt == 'index' else f'{titel} | SKC Nordrach'
     open(AUS + datei, 'w').write(f'''<!DOCTYPE html>
@@ -124,22 +125,25 @@ def seite(datei, titel, beschr, inhalt, fest=True):
 <title>{t}</title>
 {(SUCHE if VORSCHAU else '') + VORAB if akt == 'index' else ''}{'' if VORSCHAU else OG.format(t=e(t), b=e(beschr), u=BASIS + ('' if akt == 'index' else datei))}
 <meta name="description" content="{e(beschr)}">
-<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="bild/page2-touch-180.png"><link rel="manifest" href="seite.webmanifest"><link rel="preload" href="anton.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site.css"></head>
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="bild/page2-touch-180.png"><link rel="manifest" href="seite.webmanifest"><link rel="preload" href="anton.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="site.css">{f'<script type="application/ld+json">{json.dumps(daten, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script>' if daten else ""}</head>
 <body class="s-{akt}">{BAND if akt == 'index' else ''}{kopf(akt, fest)}<main id="inhalt">{inhalt}</main>{FUSS}<script src="site.js" defer></script></body></html>''')
 def titel(h, p, bild=False):
     return f'<section class="titel{" bild" if bild else ""}"><div class="w"><h1>{h}</h1><p>{p}</p></div></section>'
 
 # ---------- Bausteine ----------
-def karte(s):
+# Eine Seite je Heimspieltag, damit Google die Tage als Termine zeigen kann. Die Hinrunde 2026/27 bekommt keine mehr.
+TAG_AB = datetime.date(2027, 1, 1)
+def tagseite(s): return f'heimspiel-{s.zeit:%Y-%m-%d}' if s.heim and s.zeit.date() >= TAG_AB else None
+def karte(s, link=True):
     wir = '<div class="t"><img src="logo.png" alt="" width="84" height="84"><b>SKC Nordrach</b></div>'
     g = f'<div class="t">{bild(s.gegner, " class=rund")}<b>{nm(s.gegner)}</b></div>'
     return f'''<article class="karte"><div class="band"><b>Mannschaft {s.m}</b><span>{LIGA[s.m][0]}</span></div><div class="paar">{wir}<div class="kasten"><b>{s.uhr}</b><small>{s.datum}</small></div>{g}</div>
-<div class="unter"><span>Kegelstüble Nordrach</span><a href="{YT}/live" target="_blank" rel="noopener">{I["play"]}Live auf YouTube</a></div></article>'''
+<div class="unter">{f'<a href="{tagseite(s)}.html">Zum Heimspieltag</a>' if link and tagseite(s) else "<span>Kegelstüble Nordrach</span>"}<a href="{YT}/live" target="_blank" rel="noopener">{I["play"]}Live auf YouTube</a></div></article>'''
 def zeile(s):
     d = f'<div class="tag">{s.zeit.day}<small>{MK[s.zeit.month-1]}</small></div>'
     wer = f'<span class="m{" heim" if s.heim else ""}">Mannschaft {s.m}</span>'
     if s.a is None:
-        txt = f'<b>{"gegen" if s.heim else "bei"} {nm(s.gegner)}</b><small>{WT[s.zeit.weekday()]} {s.uhr} Uhr, {"Heimspiel im Kegelstüble" if s.heim else e(s.ort)}</small>'
+        txt = f'<b>{"gegen" if s.heim else "bei"} {nm(s.gegner)}</b><small>{WT[s.zeit.weekday()]} {s.uhr} Uhr, {f'<a href="{tagseite(s)}.html">Heimspiel im Kegelstüble</a>' if tagseite(s) else "Heimspiel im Kegelstüble" if s.heim else e(s.ort)}</small>'
         return f'<div class="zeile" data-m="{s.m}">{d}<div class="mitte">{wer}{txt}</div>{bild(s.gegner)}</div>'
     art = 'Sieg' if s.a > s.b else 'Niederlage' if s.a < s.b else 'Unentschieden'
     keg = f', {tsd(s.ka)} zu {tsd(s.kb)} Kegel' if s.ka else ''
@@ -172,14 +176,13 @@ MAILKNOPF = f'<a class="kn" href="mailto:{MAIL}?subject=Probetraining">{I["brief
 # Ob heute ein Heimspiel ist, prüft site.js im Browser. So stimmt das Band auch, wenn die stündliche Kopie ausfällt.
 HEIM_ALLE = sorted([s for s in SP if s.heim and s.zeit.date() >= HEUTE - datetime.timedelta(days=1)], key=lambda s: s.zeit)
 BAND = f'''<a class="heuteband" id="heute" href="{YT}/live" target="_blank" rel="noopener" data-spiele="{e(json.dumps([[s.zeit.strftime("%Y-%m-%d"), s.uhr, f"Mannschaft {s.m} gegen {name(s.gegner)}"] for s in HEIM_ALLE], ensure_ascii=False))}" hidden><span><b></b><small></small></span><span class="k">{I["play"]}Zum Stream</span></a>''' if HEIM_ALLE else ''
-def kalender():
-    # Alle noch kommenden Heimspiele als Kalenderdatei. DTSTAMP ist fest, sonst wäre die Datei bei jedem Lauf geändert
+def kalender(spiele):
+    # Heimspiele als Kalenderdatei. DTSTAMP ist fest, sonst wäre die Datei bei jedem Lauf geändert
     t = lambda x: x.replace('\\', '\\\\').replace(',', '\\,').replace(';', '\\;')
     z = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SKC Nordrach//Homepage//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Heimspiele SKC Nordrach',
          'BEGIN:VTIMEZONE', 'TZID:Europe/Berlin', 'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
          'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD', 'END:VTIMEZONE']
-    for s in KOMMT:
-        if not s.heim: continue
+    for s in spiele:
         saison = s.zeit.year if s.zeit.month >= 7 else s.zeit.year - 1
         z += ['BEGIN:VEVENT', f'UID:{saison}-m{s.m}-tag{s.tag}@skcnordrach.github.io', f'DTSTAMP:{saison}0701T000000Z', f'DTSTART;TZID=Europe/Berlin:{s.zeit:%Y%m%dT%H%M%S}', f'DTEND;TZID=Europe/Berlin:{s.zeit + datetime.timedelta(minutes=195):%Y%m%dT%H%M%S}',
               'SUMMARY:' + t(f'SKC Nordrach, Mannschaft {s.m} gegen {name(s.gegner)}'), 'LOCATION:' + t('Kegelstüble, Im Dorf 29, 77787 Nordrach'), 'DESCRIPTION:' + t(f'Mannschaft {s.m}, {LIGA[s.m][0]}. Live auf YouTube: {YT}/live'), 'END:VEVENT']
@@ -190,7 +193,7 @@ def kalender():
             akt += c
         return '\r\n'.join(aus + [akt])
     return '\r\n'.join(falte(x) for x in z + ['END:VCALENDAR']) + '\r\n'
-open(AUS + 'heimspiele.ics', 'w', encoding='utf-8', newline='').write(kalender())
+open(AUS + 'heimspiele.ics', 'w', encoding='utf-8', newline='').write(kalender([s for s in KOMMT if s.heim]))
 
 # ---------- Start ----------
 heim = [s for s in KOMMT if s.heim][:2]
@@ -287,6 +290,35 @@ seite('spiele.html', 'Spiele und Tabellen', 'Spielplan, Ergebnisse und Tabellen 
 <section class="abschnitt" id="tabellen"><div class="w"><h2>Tabellen</h2><p class="ein">Unsere Mannschaften sind grau hinterlegt.</p><div class="tabellen">{''.join(tabelle(m) for m in (1, 2, 3))}</div></div></section>
 <section class="abschnitt kurz" id="ergebnisse"><div class="w"><h2>Ergebnisse</h2>{monate(WAR)}<button type="button" class="mehrkn" hidden data-wort="Ergebnisse"></button></div></section>''')
 
+# ---------- Heimspieltage ----------
+ZAHL = ['', 'ein Spiel', 'zwei Spiele', 'drei Spiele']
+WOCHE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
+TAGE_HEIM = {}
+for s in sorted(SP, key=lambda s: (s.zeit, s.m)):
+    if tagseite(s): TAGE_HEIM.setdefault(tagseite(s), []).append(s)
+def heimtag(datei, sp):
+    d, offen = sp[0].zeit, [s for s in sp if s.a is None]
+    tag, ort, wann = f'{d.day}. {MON[d.month-1]}', 'Kegelstüble Nordrach', lambda z: z.replace(tzinfo=zoneinfo.ZoneInfo('Europe/Berlin')).isoformat()
+    satz = ', '.join(f'{s.uhr} Uhr Mannschaft {s.m} gegen {name(s.gegner)}' for s in sp)
+    beschr = f'Heimspieltag des SKC Nordrach am {tag} {d.year} im Kegelstüble Nordrach: {satz}.'
+    daten = {'@context': 'https://schema.org', '@type': 'SportsEvent', 'name': 'Heimspieltag SKC Nordrach', 'sport': 'Sportkegeln', 'description': f'Sportkegeln im Kegelstüble Nordrach: {satz}. Zuschauer sind willkommen.',
+             'startDate': wann(d), 'endDate': wann(sp[-1].zeit + datetime.timedelta(minutes=195)), 'eventStatus': 'https://schema.org/EventScheduled', 'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode',
+             'url': f'{BASIS}{datei}.html', 'image': [BASIS + 'bild/teilen.jpg'],
+             'location': {'@type': 'Place', 'name': ort, 'address': {'@type': 'PostalAddress', 'streetAddress': 'Im Dorf 29', 'postalCode': '77787', 'addressLocality': 'Nordrach', 'addressRegion': 'BW', 'addressCountry': 'DE'}},
+             'organizer': {'@type': 'SportsClub', 'name': 'Sport-Kegel-Club Nordrach e. V.', 'url': BASIS}}
+    fertig = [s for s in sp if s.a is not None]
+    if offen: open(AUS + datei + '.ics', 'w', encoding='utf-8', newline='').write(kalender(offen))
+    seite(datei + '.html', f'Heimspieltag {tag} {d.year}', beschr, titel(f'Heimspieltag {d.day}.&nbsp;{MON[d.month-1]}', f'{WOCHE[d.weekday()]}, {ZAHL[len(sp)] if len(sp) < 4 else f"{len(sp)} Spiele"} im Kegelstüble.{" Zuschauer sind willkommen." if offen else ""}') + f'''
+<section class="abschnitt heimtag"><div class="w">{f'<div class="reihe">{"".join(karte(s, False) for s in offen)}</div><a class="kn kalkn" href="{datei}.ics">Termin in den Kalender</a>' if offen else ''}
+{f'<h2>So ging es aus</h2><div class="zeilen">{"".join(zeile(s) for s in fertig)}</div>' if fertig else ''}
+<div class="kacheln"><div class="kachel ort"><h2>So findest du uns</h2><p>Unten in der Hansjakob-Halle, mitten in Nordrach.</p><p class="gr">Im Dorf 29<br>77787 Nordrach</p><a class="kn" href="{KARTE}" target="_blank" rel="noopener">{I["ort"]}In Google Maps öffnen</a></div>
+<div class="kachel dunkel"><h2>Weitere Spiele</h2><p>Alle Termine, Ergebnisse und Tabellen der drei Mannschaften.</p><a class="kn weiss" href="spiele.html">Spiele und Tabellen</a></div></div></div></section>''', daten=daten)
+# Verlegte Spieltage und die Seiten der letzten Saison wieder entfernen
+for f in glob.glob(AUS + 'heimspiel-*.*'):
+    b, endung = os.path.splitext(os.path.basename(f))
+    if b not in TAGE_HEIM or (endung == '.ics' and all(s.a is not None for s in TAGE_HEIM[b])): os.remove(f)
+for d, sp in TAGE_HEIM.items(): heimtag(d, sp)
+
 # ---------- Mannschaften ----------
 def team(m):
     s, u, n_ = bilanz(m); nx = next((x for x in KOMMT if x.m == m), None); le = next(x for x in WAR if x.m == m)
@@ -361,6 +393,6 @@ print('gebaut:', sorted(f for f in os.listdir(AUS) if f.endswith('.html')))
 if not VORSCHAU and SUCHMASCHINEN:
     p404 = os.path.join(AUS, '404.html'); t = open(p404, encoding='utf-8').read()
     if 'name="robots"' not in t: open(p404, 'w', encoding='utf-8').write(t.replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"', 1))
-    seiten = ['', 'aktuelles.html', 'spiele.html', 'mannschaften.html', 'training.html', 'kegelstueble.html', 'kontakt.html', 'impressum.html', 'datenschutz.html']
+    seiten = ['', 'aktuelles.html', 'spiele.html', 'mannschaften.html', 'training.html', 'kegelstueble.html', 'kontakt.html', 'impressum.html', 'datenschutz.html'] + [d + '.html' for d in TAGE_HEIM]
     open(os.path.join(AUS, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{BASIS}{s}</loc></url>\n' for s in seiten) + '</urlset>\n')
     open(os.path.join(AUS, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nSitemap: {BASIS}sitemap.xml\n')
