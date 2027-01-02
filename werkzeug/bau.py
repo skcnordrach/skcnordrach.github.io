@@ -25,7 +25,7 @@ HEUTE = datetime.date.fromisoformat(STAND)
 KS = dict(zeiten=[None, None, {'von': '17:30', 'bis': '23:00'}, {'von': '17:30', 'bis': '23:00'}, {'von': '17:30', 'bis': '23:30'}, {'von': '17:30', 'bis': '23:30'}, None],
           zusatz='Sonntage und Feiertage nach Absprache.', hinweis='', telefon='07838 511',
           bahn='Geburtstag, Firmenabend oder Stammtisch: Die Bahnen kannst du für deine Gruppe mieten. Kugeln sind da, saubere Sportschuhe bringst du mit. Am besten vorher anrufen.',
-          essen='Getränke und etwas zu essen gibt es direkt an der Bahn.', karte=[], fotos=[])
+          essen='Getränke und etwas zu essen gibt es direkt an der Bahn.', karte=[], fotos=[], karte_pdf=None)
 KS_INSTA = 'https://www.instagram.com/kegelstueblenordrach'
 KS_FB = 'https://www.facebook.com/KegelstuebleNordrach'
 NEWSBILD = ['d_schrift.jpg', 'd_kugeln.jpg', 'd_logo.jpg', 'd_anlauf.jpg']
@@ -207,6 +207,8 @@ def ks_seite():
     zusatz = e(str(KS.get('zusatz') or '').strip())
     hinweis = ks_text(KS.get('hinweis'))
     karte = [f for f in KS.get('karte') or [] if re.fullmatch(r'[0-9a-f-]{36}\.jpg', str(f))]
+    pdf = KS.get('karte_pdf') if re.fullmatch(r'[0-9a-f-]{36}\.pdf', str(KS.get('karte_pdf'))) else None
+    pdfknopf = f'<a class="kn" href="bild/kegelstueble/{pdf}" target="_blank" rel="noopener">Speisekarte als PDF</a>' if pdf else ''
     fotos = [f for f in KS.get('fotos') or [] if re.fullmatch(r'[0-9a-f-]{36}\.jpg', str(f))]
     kasten = f'<div class="kasten"><b>{ks_uhr(KS_Z[0][2])}–{ks_uhr(KS_Z[0][3])}</b><small>{ks_tage(KS_Z[0][0], KS_Z[0][1], True)}</small></div>' if len(KS_Z) == 1 else ''
     return (titel('Kegelstüble', 'Die Gaststätte an unseren vier Bahnen in der Hansjakob-Halle.', True)
@@ -215,12 +217,12 @@ def ks_seite():
       + f'<h2>Öffnungszeiten</h2>{f"<ul class=kszeiten>{zeilen}</ul>" if zeilen else "<p>Die Öffnungszeiten erfährst du am Telefon oder auf Instagram.</p>"}{f"<p>{zusatz}</p>" if zusatz else ""}{KS_ANRUF}</div></div></div></section>'
       + f'<section class="abschnitt"><div class="w"><div class="kacheln">'
       + f'<div class="kachel foto"><img src="bild/d_kugeln.jpg" alt="" loading="lazy"><div><h2>Bahn mieten</h2><p>{ks_text(KS.get("bahn"))}</p>{KS_ANRUF}</div></div>'
-      + f'<div class="kachel foto"><img src="bild/d_anlauf.jpg" alt="" loading="lazy"><div><h2>Essen und Trinken</h2><p>{ks_text(KS.get("essen"))}</p>{KS_KARTENLINK if karte else ""}</div></div>'
+      + f'<div class="kachel foto"><img src="bild/d_anlauf.jpg" alt="" loading="lazy"><div><h2>Essen und Trinken</h2><p>{ks_text(KS.get("essen"))}</p>{KS_KARTENLINK if karte else pdfknopf}</div></div>'
       + f'<div class="kachel"><h2>Neues aus dem Kegelstüble</h2><p>Aktionen und kurzfristige Änderungen stehen zuerst auf Instagram und Facebook.</p><div class="knoepfe"><a class="kn" href="{KS_INSTA}" target="_blank" rel="noopener">Instagram</a><a class="kn" href="{KS_FB}" target="_blank" rel="noopener">Facebook</a></div></div>'
       + f'<div class="kachel ort"><h2>So findest du uns</h2><p>Unten in der Hansjakob-Halle, mitten in Nordrach.</p><p class="gr">Im Dorf 29<br>77787 Nordrach</p><a class="kn" href="{KARTE}" target="_blank" rel="noopener">{I["ort"]}In Google Maps öffnen</a></div>'
       + f'<div class="kachel dunkel"><h2>Heimspiele im Kegelstüble</h2><p>An Spieltagen kannst du unseren Mannschaften zuschauen. Zuschauer sind willkommen.</p><a class="kn weiss" href="spiele.html">Nächste Heimspiele</a></div>'
       + '</div></div></section>'
-      + (f'<section class="abschnitt" id="speisekarte"><div class="w"><h2>Speisekarte</h2><div class="ksbilder karte-{min(len(karte), 2)}">' + ''.join(f'<a href="bild/kegelstueble/{f}" target="_blank" rel="noopener"><img src="bild/kegelstueble/{f}" alt="Speisekarte des Kegelstüble, Seite {i + 1}" loading="lazy"></a>' for i, f in enumerate(karte)) + '</div><p class="leise">Zum Vergrößern antippen.</p></div></section>' if karte else '')
+      + (f'<section class="abschnitt" id="speisekarte"><div class="w"><h2>Speisekarte</h2><div class="ksbilder karte-{min(len(karte), 2)}">' + ''.join(f'<a href="bild/kegelstueble/{f}" target="_blank" rel="noopener"><img src="bild/kegelstueble/{f}" alt="Speisekarte des Kegelstüble, Seite {i + 1}" loading="lazy"></a>' for i, f in enumerate(karte)) + f'</div><p class="leise">Zum Vergrößern antippen.</p>{pdfknopf}</div></section>' if karte else '')
       + (f'<section class="abschnitt"><div class="w"><h2>Einblicke</h2><div class="ksbilder fotos">' + ''.join(f'<img src="bild/kegelstueble/{f}" alt="Foto aus dem Kegelstüble" loading="lazy">' for f in fotos) + '</div></div></section>' if fotos else ''))
 seite('kegelstueble.html', 'Kegelstüble', 'Das Kegelstüble in Nordrach: Gaststätte an den vier Kegelbahnen in der Hansjakob-Halle. Öffnungszeiten, Bahn mieten, Anfahrt.', ks_seite())
 seite('index.html', 'Start', 'Sport-Kegel-Club Nordrach: Training dienstags ab 17 Uhr, drei Mannschaften, Heimspiele im Hans-Jakob Kegelstüble und live auf YouTube.', f'''

@@ -57,6 +57,18 @@ if isinstance(ks, dict):
                     print('Bild nicht geholt:', f, x); continue
             da.append(f); gebraucht.add(f)
         ks[art] = da
+    # Speisekarte als PDF (höchstens eine Datei bis 2 MB)
+    f = ks.get('karte_pdf'); ks['karte_pdf'] = None
+    if isinstance(f, str) and re.fullmatch(r'[0-9a-f-]{36}\.pdf', f):
+        ziel = os.path.join(ORDNER, f)
+        try:
+            if not os.path.exists(ziel):
+                r = urllib.request.Request(url.group(1) + '/storage/v1/object/kegelstueble/' + f, headers={'User-Agent': 'homepage-kopie', 'apikey': key.group(1), 'Authorization': 'Bearer ' + key.group(1)})
+                with urllib.request.urlopen(r, timeout=30) as a: datei = a.read(2_200_001)
+                if len(datei) > 2_200_000 or datei[:5] != b'%PDF-': raise ValueError('kein PDF oder zu groß')
+                open(ziel, 'wb').write(datei)
+            ks['karte_pdf'] = f; gebraucht.add(f)
+        except Exception as x: print('PDF nicht geholt:', f, x)
     for f in os.listdir(ORDNER):
         if f not in gebraucht: os.remove(os.path.join(ORDNER, f))
 else: d.pop('kegelstueble', None)
