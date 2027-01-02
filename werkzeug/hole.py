@@ -37,6 +37,29 @@ for n in d['news']:
     gebraucht.add(f)
 for f in os.listdir(ORDNER):
     if f not in gebraucht: os.remove(os.path.join(ORDNER, f))
+# Kegelstüble: Speisekarte und Fotos genauso einmal holen (anonym abrufbar ist nur, was dort eingetragen ist)
+ks = d.get('kegelstueble')
+if isinstance(ks, dict):
+    ORDNER = os.path.join('..', 'bild', 'kegelstueble'); os.makedirs(ORDNER, exist_ok=True)
+    gebraucht = set()
+    for art in ('karte', 'fotos'):
+        da = []
+        for f in (ks.get(art) or [])[:6]:
+            if not isinstance(f, str) or not re.fullmatch(r'[0-9a-f-]{36}\.jpg', f): continue
+            ziel = os.path.join(ORDNER, f)
+            if not os.path.exists(ziel):
+                try:
+                    r = urllib.request.Request(url.group(1) + '/storage/v1/object/kegelstueble/' + f, headers={'User-Agent': 'homepage-kopie', 'apikey': key.group(1), 'Authorization': 'Bearer ' + key.group(1)})
+                    with urllib.request.urlopen(r, timeout=30) as a: bild = a.read(700_001)
+                    if len(bild) > 700_000 or bild[:3] != b'\xff\xd8\xff': raise ValueError('kein JPEG oder zu groß')
+                    open(ziel, 'wb').write(bild)
+                except Exception as x:
+                    print('Bild nicht geholt:', f, x); continue
+            da.append(f); gebraucht.add(f)
+        ks[art] = da
+    for f in os.listdir(ORDNER):
+        if f not in gebraucht: os.remove(os.path.join(ORDNER, f))
+else: d.pop('kegelstueble', None)
 d.pop('stand', None)   # sonst würde jede Stunde eine Änderung gespeichert
 open('stand.json', 'w').write(json.dumps(d, ensure_ascii=False, indent=1, sort_keys=True) + '\n')
 print(f"{len(d['spiele'])} Spiele, {len(d['tabellen'])} Tabellen, {len(d['news'])} Nachrichten")
