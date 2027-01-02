@@ -20,6 +20,14 @@ KARTE = 'https://www.google.com/maps/search/?api=1&query=Im+Dorf+29%2C+77787+Nor
 MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
 HEUTE = datetime.date.fromisoformat(STAND)
 # Gibt es stand.json (von hole.py, stündlich aus der App), ersetzt sie die festen Daten aus daten.py.
+# Kegelstüble: Angaben pflegt die Pächterin in der App (Tabelle kegelstueble). Solange stand.json sie nicht enthält, gilt das hier
+# (Öffnungszeiten laut Instagram-Profil des Kegelstüble, Telefon laut nordrach.de, Stand 2. Januar 2027).
+KS = dict(zeiten=[None, None, {'von': '17:30', 'bis': '23:00'}, {'von': '17:30', 'bis': '23:00'}, {'von': '17:30', 'bis': '23:30'}, {'von': '17:30', 'bis': '23:30'}, None],
+          zusatz='Sonntage und Feiertage nach Absprache.', hinweis='', telefon='07838 511',
+          bahn='Geburtstag, Firmenabend oder Stammtisch: Die Bahnen kannst du für deine Gruppe mieten. Kugeln sind da, saubere Sportschuhe bringst du mit. Am besten vorher anrufen.',
+          essen='Getränke und etwas zu essen gibt es direkt an der Bahn.', karte=[], fotos=[])
+KS_INSTA = 'https://www.instagram.com/kegelstueblenordrach'
+KS_FB = 'https://www.facebook.com/KegelstuebleNordrach'
 NEWSBILD = ['d_schrift.jpg', 'd_kugeln.jpg', 'd_logo.jpg', 'd_anlauf.jpg']
 if os.path.exists('stand.json'):
     import zoneinfo
@@ -33,6 +41,7 @@ if os.path.exists('stand.json'):
     NEWS = [(x['datum'], html.escape(x['titel']), 'news/' + x['foto'] if x.get('foto') else NEWSBILD[x['id'] % len(NEWSBILD)],
              [html.escape(p.strip()).replace('\n', '<br>') for p in re.split(r'\n\s*\n', x['text']) if p.strip()] or ['']) for x in _d['news']]
     HEUTE = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Berlin')).date()
+    if isinstance(_d.get('kegelstueble'), dict): KS.update(_d['kegelstueble'])
 MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
 MK = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez']
 WT = ['Mo.','Di.','Mi.','Do.','Fr.','Sa.','So.']
@@ -90,7 +99,7 @@ def bilanz(m):
     x = [s for s in WAR if s.m == m]
     return sum(s.a > s.b for s in x), sum(s.a == s.b for s in x), sum(s.a < s.b for s in x)
 
-NAV = [('aktuelles', 'Aktuelles'), ('spiele', 'Spiele'), ('mannschaften', 'Mannschaften'), ('training', 'Training'), ('kontakt', 'Kontakt')]
+NAV = [('aktuelles', 'Aktuelles'), ('spiele', 'Spiele'), ('mannschaften', 'Mannschaften'), ('training', 'Training'), ('kegelstueble', 'Kegelstüble'), ('kontakt', 'Kontakt')]
 def kopf(akt, fest):
     a = lambda k, t: f'<a href="{k}.html"{" class=aktiv aria-current=page" if k == akt else ""}>{t}</a>'
     links = ''.join(a(k, t) for k, t in NAV)
@@ -101,7 +110,7 @@ def kopf(akt, fest):
 <button class="menue" type="button" aria-expanded="false" aria-controls="klapp"><i></i>Menü</button></div></header>
 <nav class="klapp" id="klapp" aria-label="Menü"><a href="index.html"{" class=aktiv" if akt == 'index' else ""}>Start</a>{links}{app}</nav>'''
 FUSS = f'''<footer class="fuss"><div class="w"><div><div class="oben"><img src="logo.png" alt="" width="52" height="52" loading="lazy"><b>SKC Nordrach</b></div><p style="margin-top:14px">Sport-Kegel-Club Nordrach e. V.<br>Hans-Jakob Kegelstüble<br>Im Dorf 29, 77787 Nordrach</p></div>
-<ul><li><a href="aktuelles.html">Aktuelles</a></li><li><a href="spiele.html">Spiele und Tabellen</a></li><li><a href="mannschaften.html">Mannschaften</a></li><li><a href="training.html">Training</a></li><li><a href="kontakt.html">Kontakt und Anfahrt</a></li></ul>
+<ul><li><a href="aktuelles.html">Aktuelles</a></li><li><a href="spiele.html">Spiele und Tabellen</a></li><li><a href="mannschaften.html">Mannschaften</a></li><li><a href="training.html">Training</a></li><li><a href="kegelstueble.html">Kegelstüble</a></li><li><a href="kontakt.html">Kontakt und Anfahrt</a></li></ul>
 <ul><li><a href="{YT}" target="_blank" rel="noopener">YouTube</a></li><li><a href="{INSTA}" target="_blank" rel="noopener">Instagram</a></li><li><a href="{FB}" target="_blank" rel="noopener">Facebook</a></li><li><a class="mail" href="mailto:{MAIL}">{MAIL}</a></li><li><a href="{APP}" target="_blank" rel="noopener">App für Mitglieder</a></li></ul>
 <div class="recht"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></div></div></footer>'''
 SUCHE = '<meta name="claude:search" content="Vorschau der Homepage des Sport-Kegel-Club Nordrach. Startseite mit Foto der Kegelbahn, nächsten Heimspielen und Einladung zum Training, dazu Unterseiten für Nachrichten, Spiele und Tabellen, Mannschaften, Training und Kontakt. Dunkelblau mit großen Überschriften, Vereinswebsite, Sportverein.">'
@@ -170,11 +179,56 @@ def aktuelles_start():
     return f'''<section class="neu"><div class="w"><h2>Aktuelles</h2><div class="raster"><a class="karte gross" href="aktuelles.html#n0"><img src="bild/{n[0][2]}" alt="" loading="lazy"><div class="t"><h3>{n[0][1]}</h3><p>{n[0][3][0]}</p><p class="dat">{dat(n[0][0])}</p></div></a>
 <div>{kl}<a class="mehr" href="aktuelles.html">Alle Nachrichten{I['pfeil']}</a></div></div></div></section>'''
 AKT = aktuelles_start()
+
+# ---------- Kegelstüble ----------
+TAGE = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
+def ks_zeiten():
+    # gleiche Zeiten an aufeinanderfolgenden Tagen zusammenfassen: [(erster Tag, letzter Tag, von, bis)]
+    uhr = re.compile(r'([01]\d|2[0-3]):[0-5]\d'); z = KS.get('zeiten') or []; gr = []
+    for i in range(7):
+        x = z[i] if i < len(z) else None
+        if not (isinstance(x, dict) and uhr.fullmatch(str(x.get('von', ''))) and uhr.fullmatch(str(x.get('bis', '')))): continue
+        if gr and gr[-1][1] == i - 1 and gr[-1][2:] == [x['von'], x['bis']]: gr[-1][1] = i
+        else: gr.append([i, i, x['von'], x['bis']])
+    return gr
+def ks_uhr(t): return t[:2].lstrip('0') + (':' + t[3:] if t[3:] != '00' else '') if t[:2] != '00' else '0' + (':' + t[3:] if t[3:] != '00' else '')
+def ks_tage(a, b, kurz=False):
+    n = [t[:2] for t in TAGE] if kurz else TAGE
+    return n[a] if a == b else f'{n[a]} und {n[b]}' if b == a + 1 and not kurz else f'{n[a]}, {n[b]}' if b == a + 1 else f'{n[a]} bis {n[b]}'
+def ks_text(t): return '</p><p>'.join(e(p.strip()).replace('\n', '<br>') for p in re.split(r'\n\s*\n', str(t or '')) if p.strip())
+KS_Z = ks_zeiten()
+KS_TEL = e(str(KS.get('telefon') or '').strip()); KS_TELNR = re.sub(r'[^0-9+]', '', KS_TEL)
+KS_ANRUF = f'<a class="kn" href="tel:{KS_TELNR}">Anrufen: {KS_TEL}</a>' if KS_TELNR else f'<a class="kn" href="{KS_INSTA}" target="_blank" rel="noopener">Über Instagram anfragen</a>'
+KS_KURZ = ', '.join(f'{ks_tage(a, b, True)} ab {ks_uhr(v)} Uhr' for a, b, v, _ in KS_Z)
+KS_START = f'<section class="abschnitt" style="padding-bottom:0"><div class="w"><div class="kachel foto"><img src="bild/d_kugeln.jpg" alt="" loading="lazy"><div><h2>Kegeln mit Freunden</h2><p>Im Kegelstüble kannst du die Bahnen auch für deine Gruppe mieten.{" Geöffnet " + KS_KURZ + "." if KS_KURZ else ""}</p><a class="mehr" href="kegelstueble.html">Zum Kegelstüble{I["pfeil"]}</a></div></div></div></section>'
+KS_KARTENLINK = f'<a class="mehr" href="#speisekarte">Speisekarte ansehen{I["pfeil"]}</a>'
+def ks_seite():
+    zeilen = ''.join(f'<li><span>{ks_tage(a, b)}</span><b>{ks_uhr(v)} bis {ks_uhr(bis)} Uhr</b></li>' for a, b, v, bis in KS_Z)
+    zusatz = e(str(KS.get('zusatz') or '').strip())
+    hinweis = ks_text(KS.get('hinweis'))
+    karte = [f for f in KS.get('karte') or [] if re.fullmatch(r'[0-9a-f-]{36}\.jpg', str(f))]
+    fotos = [f for f in KS.get('fotos') or [] if re.fullmatch(r'[0-9a-f-]{36}\.jpg', str(f))]
+    kasten = f'<div class="kasten"><b>{ks_uhr(KS_Z[0][2])}–{ks_uhr(KS_Z[0][3])}</b><small>{ks_tage(KS_Z[0][0], KS_Z[0][1], True)}</small></div>' if len(KS_Z) == 1 else ''
+    return (titel('Kegelstüble', 'Die Gaststätte an unseren vier Bahnen in der Hansjakob-Halle.', True)
+      + f'<section><div class="w"><div class="gross-zeit{"" if kasten else " ohne"}">{kasten}<div>'
+      + (f'<p class="kshinweis">{hinweis}</p>' if hinweis else '')
+      + f'<h2>Öffnungszeiten</h2>{f"<ul class=kszeiten>{zeilen}</ul>" if zeilen else "<p>Die Öffnungszeiten erfährst du am Telefon oder auf Instagram.</p>"}{f"<p>{zusatz}</p>" if zusatz else ""}{KS_ANRUF}</div></div></div></section>'
+      + f'<section class="abschnitt"><div class="w"><div class="kacheln">'
+      + f'<div class="kachel foto"><img src="bild/d_kugeln.jpg" alt="" loading="lazy"><div><h2>Bahn mieten</h2><p>{ks_text(KS.get("bahn"))}</p>{KS_ANRUF}</div></div>'
+      + f'<div class="kachel foto"><img src="bild/d_anlauf.jpg" alt="" loading="lazy"><div><h2>Essen und Trinken</h2><p>{ks_text(KS.get("essen"))}</p>{KS_KARTENLINK if karte else ""}</div></div>'
+      + f'<div class="kachel"><h2>Neues aus dem Kegelstüble</h2><p>Aktionen und kurzfristige Änderungen stehen zuerst auf Instagram und Facebook.</p><div class="knoepfe"><a class="kn" href="{KS_INSTA}" target="_blank" rel="noopener">Instagram</a><a class="kn" href="{KS_FB}" target="_blank" rel="noopener">Facebook</a></div></div>'
+      + f'<div class="kachel ort"><h2>So findest du uns</h2><p>Unten in der Hansjakob-Halle, mitten in Nordrach.</p><p class="gr">Im Dorf 29<br>77787 Nordrach</p><a class="kn" href="{KARTE}" target="_blank" rel="noopener">{I["ort"]}In Google Maps öffnen</a></div>'
+      + f'<div class="kachel dunkel"><h2>Heimspiele im Kegelstüble</h2><p>An Spieltagen kannst du unseren Mannschaften zuschauen. Zuschauer sind willkommen.</p><a class="kn weiss" href="spiele.html">Nächste Heimspiele</a></div>'
+      + '</div></div></section>'
+      + (f'<section class="abschnitt" id="speisekarte"><div class="w"><h2>Speisekarte</h2><div class="ksbilder karte-{min(len(karte), 2)}">' + ''.join(f'<a href="bild/kegelstueble/{f}" target="_blank" rel="noopener"><img src="bild/kegelstueble/{f}" alt="Speisekarte des Kegelstüble, Seite {i + 1}" loading="lazy"></a>' for i, f in enumerate(karte)) + '</div><p class="leise">Zum Vergrößern antippen.</p></div></section>' if karte else '')
+      + (f'<section class="abschnitt"><div class="w"><h2>Einblicke</h2><div class="ksbilder fotos">' + ''.join(f'<img src="bild/kegelstueble/{f}" alt="Foto aus dem Kegelstüble" loading="lazy">' for f in fotos) + '</div></div></section>' if fotos else ''))
+seite('kegelstueble.html', 'Kegelstüble', 'Das Kegelstüble in Nordrach: Gaststätte an den vier Kegelbahnen in der Hansjakob-Halle. Öffnungszeiten, Bahn mieten, Anfahrt.', ks_seite())
 seite('index.html', 'Start', 'Sport-Kegel-Club Nordrach: Training dienstags ab 17 Uhr, drei Mannschaften, Heimspiele im Hans-Jakob Kegelstüble und live auf YouTube.', f'''
 <section class="held"><div class="w"><h1>Dienstag ist Kegelabend</h1><p class="l">Training ab 17 Uhr auf unseren vier Bahnen. Schau zu oder wirf gleich selbst mit.</p><a class="kn weiss" href="training.html">So läuft dein erster Abend</a></div></section>
 <section class="spiele"><div class="w"><h2>Nächste Heimspiele</h2><div class="reihe">{''.join(karte(s) for s in heim)}</div></div></section>
 {STAND}
 {AKT}
+{KS_START}
 <section class="abend"><div class="w"><h2>Dein erster Abend</h2><p class="ein">Vorkenntnisse brauchst du keine. So läuft es ab:</p>{SCHRITTE}</div></section>
 <section class="wir"><figure><img src="bild/gruppe.jpg" alt="Mitglieder des SKC Nordrach in Vereinskleidung vor dem Schriftzug der Bahn" loading="lazy" width="1920" height="1200"></figure><div class="w"><h2>Drei Mannschaften, ein Verein</h2><p class="l">Von der Landesliga bis zur Bezirksklasse: Bei uns findet jede und jeder einen Platz.</p><ul>{mliste}</ul></div></section>
 <section class="live"><div class="w"><h2>Heimspiele live</h2><p>Du kannst nicht nach Nordrach kommen? Wir übertragen unsere Heimspiele auf YouTube.</p><a class="kn weiss" href="{YT}" target="_blank" rel="noopener">{I['play']}Zum Kanal auf YouTube</a></div></section>''', fest=False)
@@ -264,6 +318,6 @@ print('gebaut:', sorted(f for f in os.listdir(AUS) if f.endswith('.html')))
 if not VORSCHAU and SUCHMASCHINEN:
     p404 = os.path.join(AUS, '404.html'); t = open(p404, encoding='utf-8').read()
     if 'name="robots"' not in t: open(p404, 'w', encoding='utf-8').write(t.replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"', 1))
-    seiten = ['', 'aktuelles.html', 'spiele.html', 'mannschaften.html', 'training.html', 'kontakt.html', 'impressum.html', 'datenschutz.html']
+    seiten = ['', 'aktuelles.html', 'spiele.html', 'mannschaften.html', 'training.html', 'kegelstueble.html', 'kontakt.html', 'impressum.html', 'datenschutz.html']
     open(os.path.join(AUS, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{BASIS}{s}</loc></url>\n' for s in seiten) + '</urlset>\n')
     open(os.path.join(AUS, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nSitemap: {BASIS}sitemap.xml\n')
