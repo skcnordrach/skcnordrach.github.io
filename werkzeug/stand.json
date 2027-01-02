@@ -1,4 +1,34 @@
 {
+ "kegelstueble": {
+  "bahn": "Geburtstag, Firmenabend oder Stammtisch: Die Bahnen kannst du für deine Gruppe mieten. Kugeln sind da, saubere Sportschuhe bringst du mit. Am besten vorher anrufen.",
+  "essen": "Getränke und etwas zu essen gibt es direkt an der Bahn.",
+  "fotos": [],
+  "hinweis": "",
+  "karte": [],
+  "telefon": "07838 511",
+  "zeiten": [
+   null,
+   null,
+   {
+    "bis": "23:00",
+    "von": "17:30"
+   },
+   {
+    "bis": "23:00",
+    "von": "17:30"
+   },
+   {
+    "bis": "23:30",
+    "von": "17:30"
+   },
+   {
+    "bis": "23:30",
+    "von": "17:30"
+   },
+   null
+  ],
+  "zusatz": "Sonntage und Feiertage nach Absprache."
+ },
  "news": [
   {
    "datum": "2027-01-01",
